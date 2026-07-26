@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="ds/styles.css" />
+<style>
+  :root {
+    --color-bg: #f5ead8; --color-surface: #ebddc5; --color-text: #201e1d;
+    --color-accent: #c67139; --color-accent-2: #7a8a5e;
+    --color-neutral-100: #f9f4ed; --color-neutral-200: #eee7db; --color-neutral-300: #dcd3c4;
+    --color-neutral-400: #c0b6a5; --color-neutral-500: #a19786; --color-neutral-600: #82796a;
+    --color-neutral-700: #645c50; --color-neutral-800: #474238; --color-neutral-900: #2e2b25;
+    --color-accent-200: #ffe1d0; --color-accent-300: #ffc6a5; --color-accent-400: #f6a06b;
+    --color-accent-500: #d67f48; --color-accent-600: #b2622d; --color-accent-700: #8c491a; --color-accent-800: #643312;
+    --color-accent-2-300: #ccdbb2; --color-accent-2-400: #aebf92; --color-accent-2-500: #8fa073;
+    --color-accent-2-600: #728157; --color-accent-2-700: #56633f;
+    --font-heading: "Caprasimo", "Noto Sans Thai", system-ui, sans-serif;
+    --font-body: "Figtree", "Noto Sans Thai", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --radius-sm: 8px; --radius-md: 16px; --radius-lg: 28px;
+    --shadow-lg: 0 12px 32px color-mix(in srgb, #2e2b25 22%, transparent);
+    --ink-900: #2e2b25; --ink-800: #383229; --ink-700: #423c33; --ink-600: #4a4339; --ink-500: #574f42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--color-accent-700); text-decoration: none; }
+  a:hover { color: var(--color-accent-800); text-decoration: underline; }
+  pre { font-family: var(--font-mono); margin: 0; }
+  ::selection { background: var(--color-accent-200); }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes slideUp { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+</helmet>
+
+<div style="max-width: 1240px; margin: 0 auto; padding: 0 28px 120px;">
+
+  <header style="padding: 56px 0 28px; border-bottom: 1px solid var(--color-neutral-300);">
+    <div style="display: flex; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: #7b776d; text-transform: uppercase;">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent);"></span>
+      <span>Design Proposal · Dev Handoff · v1.0 · 2026</span>
+    </div>
+    <h1 style="font-size: 50px; line-height: 1.12; font-family: var(--font-heading); font-weight: 400; margin: 18px 0 12px; letter-spacing: -0.02em; max-width: 20ch;">Hybrid Distributed POS System</h1>
+    <p style="font-size: 17px; line-height: 1.7; color: var(--color-neutral-700); max-width: 68ch; margin: 0 0 26px; text-wrap: pretty;">ระบบขายหน้าร้านแบบ Offline-First ที่ทำงานได้ทั้งโหมด Centralized และ LAN-local — ออกแบบสำหรับ 10–50 เครื่อง/หลายสาขา บน PHP 8 + MariaDB 10 พร้อม Dual UI (Barcode List / Visual Grid), Multi-printer (A4 + 58mm), Thai QR และ Master-controlled Payment Config</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <a href="#part1" style="font-family: var(--font-mono); font-size: 12px; padding: 8px 14px; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-radius: 999px; background: var(--color-neutral-100); color: var(--color-neutral-900);" style-hover="border-color: var(--color-accent); color: oklch(0.45 0.13 250); text-decoration: none;">01 · Architecture &amp; Sync</a>
+      <a href="#part2" style="font-family: var(--font-mono); font-size: 12px; padding: 8px 14px; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-radius: 999px; background: var(--color-neutral-100); color: var(--color-neutral-900);" style-hover="border-color: var(--color-accent); color: oklch(0.45 0.13 250); text-decoration: none;">02 · UI/UX &amp; Prototype</a>
+      <a href="#part3" style="font-family: var(--font-mono); font-size: 12px; padding: 8px 14px; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-radius: 999px; background: var(--color-neutral-100); color: var(--color-neutral-900);" style-hover="border-color: var(--color-accent); color: oklch(0.45 0.13 250); text-decoration: none;">03 · Database &amp; Config</a>
+      <a href="#part4" style="font-family: var(--font-mono); font-size: 12px; padding: 8px 14px; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-radius: 999px; background: var(--color-neutral-100); color: var(--color-neutral-900);" style-hover="border-color: var(--color-accent); color: oklch(0.45 0.13 250); text-decoration: none;">04 · Promotion &amp; Payment Engine</a>
+    </div>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--color-neutral-300); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); margin: 32px 0 0;">
+    <div style="background: var(--color-neutral-100); padding: 18px 20px;">
+      <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600); letter-spacing: 0.06em;">SCALE</div>
+      <div style="font-size: 20px; font-weight: 600; margin-top: 6px;">10–50 terminals</div>
+      <div style="font-size: 13px; color: var(--color-neutral-700); margin-top: 4px;">หลายสาขา · 1 Master / สาขา</div>
+    </div>
+    <div style="background: var(--color-neutral-100); padding: 18px 20px;">
+      <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600); letter-spacing: 0.06em;">STACK</div>
+      <div style="font-size: 20px; font-weight: 600; margin-top: 6px;">PHP 8 · MariaDB 10</div>
+      <div style="font-size: 13px; color: var(--color-neutral-700); margin-top: 4px;">Client: PHP + SQLite / IndexedDB</div>
+    </div>
+    <div style="background: var(--color-neutral-100); padding: 18px 20px;">
+      <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600); letter-spacing: 0.06em;">OFFLINE SLA</div>
+      <div style="font-size: 20px; font-weight: 600; margin-top: 6px;">0 ms downtime</div>
+      <div style="font-size: 13px; color: var(--color-neutral-700); margin-top: 4px;">ขายต่อได้ทันทีจาก local cache</div>
+    </div>
+    <div style="background: var(--color-neutral-100); padding: 18px 20px;">
+      <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600); letter-spacing: 0.06em;">PAYMENTS</div>
+      <div style="font-size: 20px; font-weight: 600; margin-top: 6px;">4 channels</div>
+      <div style="font-size: 13px; color: var(--color-neutral-700); margin-top: 4px;">Cash · Thai QR · Card · Credit</div>
+    </div>
+  </div>
+
+  <!-- ===================== PART 1 ===================== -->
+  <section id="part1" style="padding-top: 72px;">
+    <div style="display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--color-text); padding-bottom: 12px;">
+      <span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-accent); font-weight: 600;">PART 01</span>
+      <h2 style="font-size: 31px; font-family: var(--font-heading); font-weight: 400; margin: 0; letter-spacing: -0.01em;">System Architecture &amp; Sync Flow</h2>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 34px 0 10px;">1.1 โครงสร้างการเชื่อมต่อ (Topology)</h3>
+    <p style="font-size: 15px; line-height: 1.75; color: var(--color-neutral-700); max-width: 76ch; margin: 0 0 18px;">ใช้รูปแบบ <strong>3-Tier Hybrid</strong>: Cloud HQ (ข้ามสาขา) → Branch Master Node (แหล่งความจริงระดับสาขา) → Client Nodes (ขายจริง, ทำงานได้เองเมื่อขาดการเชื่อมต่อ) การขายทุกใบ "เกิด" ที่ Client เสมอ แล้วค่อยไหลขึ้นไป Master — ไม่มีขั้นตอนไหนที่ Client ต้องรอ Master ตอบก่อนปิดการขาย</p>
+
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto;">
+      <pre style="font-size: 12.5px; line-height: 1.55; color: var(--color-neutral-900);">
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  TIER 0 — CLOUD HQ (optional, ข้ามสาขา)                                       │
+│  PHP 8 API · MariaDB 10 (primary) · S3 images · Analytics warehouse           │
+│  หน้าที่: consolidate ยอดขายทุกสาขา · master catalog · โปรโมชันระดับองค์กร      │
+└───────────────────────────────┬──────────────────────────────────────────────┘
+                                │  HTTPS / REST + JWT (pull config, push sales)
+                                │  interval 60s หรือ event-driven
+┌───────────────────────────────▼──────────────────────────────────────────────┐
+│  TIER 1 — BRANCH MASTER NODE  (1 เครื่อง/สาขา)                                │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │ PHP 8 (Swoole/FPM) · MariaDB 10 = Source of Truth ระดับสาขา            │  │
+│  │ • Stock Authority  — จุดเดียวที่ commit ตัดสต็อกจริง                     │  │
+│  │ • Sync Broker      — รับ transaction queue จาก client, ทำ idempotent    │  │
+│  │ • Config Authority — payment methods, roles, promotions, price tiers    │  │
+│  │ • Realtime Analytics + รายงานสิ้นวัน (Z-Report)                          │  │
+│  │ • Printer Spooler  — A4 (network) + 58mm thermal (ESC/POS)              │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+└──┬───────────────────┬────────────────────┬──────────────────┬───────────────┘
+   │ LAN 1Gbps         │                    │                  │
+   │ WebSocket (push)  │                    │                  │
+   │ REST  (pull/ack)  │                    │                  │
+┌──▼──────────┐  ┌─────▼───────┐  ┌─────────▼─────┐  ┌─────────▼─────┐
+│ CLIENT #01  │  │ CLIENT #02  │  │ CLIENT #03    │  │ CLIENT #N     │
+│ Barcode/List│  │ Grid/Touch  │  │ Grid/Touch    │  │ (…สูงสุด 50)  │
+├─────────────┤  ├─────────────┤  ├───────────────┤  ├───────────────┤
+│ Local cache │  │ Local cache │  │ Local cache   │  │ Local cache   │
+│ SQLite /    │  │ SQLite /    │  │ SQLite /      │  │ SQLite /      │
+│ IndexedDB   │  │ IndexedDB   │  │ IndexedDB     │  │ IndexedDB     │
+│ + outbox    │  │ + outbox    │  │ + outbox      │  │ + outbox      │
+│ 58mm printer│  │ 58mm printer│  │ 58mm + drawer │  │ 58mm printer  │
+└─────────────┘  └─────────────┘  └───────────────┘  └───────────────┘
+      </pre>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px;">
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 22px;">
+        <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 10px;">Master Data ที่ Client ต้อง cache ไว้</h4>
+        <pre style="font-size: 12px; line-height: 1.7; color: var(--color-neutral-800);">products, product_barcodes, price_tiers,
+members (เฉพาะ active + ยอดแต้ม snapshot),
+promotions + promotion_rules,
+payment_config.json, terminal_permissions,
+tax_profile, receipt_template,
+stock_balance (advisory เท่านั้น — ไม่ใช่ authority)</pre>
+        <p style="font-size: 13.5px; line-height: 1.7; color: var(--color-neutral-700); margin: 12px 0 0;">ดึงแบบ delta ด้วย <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">?since=&lt;server_version&gt;</code> — Master เก็บ <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">row_version</code> (BIGINT auto-increment) ทุกตาราง sync</p>
+      </div>
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 22px;">
+        <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 10px;">หลักการออกแบบ 5 ข้อ</h4>
+        <ol style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.85; color: var(--color-neutral-800);">
+          <li><strong>Sale is immutable, stock is derived</strong> — บิลขายคือ event ที่ห้ามแก้ สต็อกคือผลรวมของ ledger</li>
+          <li><strong>Client เขียน local ก่อนเสมอ</strong> แล้ว replicate ทีหลัง (write-behind)</li>
+          <li><strong>Idempotency ด้วย UUIDv7</strong> ที่ออกฝั่ง client — ส่งซ้ำกี่รอบก็ไม่เกิดบิลซ้ำ</li>
+          <li><strong>Config เดินทางทางเดียว</strong> Master → Client เท่านั้น (client แก้ config ไม่ได้)</li>
+          <li><strong>Degrade, never block</strong> ฟีเจอร์ที่ต้องออนไลน์ (บัตรเครดิต, เช็คแต้ม realtime) ถูกปิดอัตโนมัติ ไม่ใช่ทำให้ระบบค้าง</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">1.2 Sequence Diagram — ขายสินค้าในสภาวะ Online</h3>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto;">
+      <pre style="font-size: 12.5px; line-height: 1.55; color: var(--color-neutral-900);">
+Cashier      Client Node          Local DB        Master Node        MariaDB (Master)
+   │              │                   │                │                    │
+   │ scan 885...  │                   │                │                    │
+   ├─────────────▶│ lookup barcode    │                │                    │
+   │              ├──────────────────▶│  &lt; 5 ms (local cache)               │
+   │              │◀── product ───────┤                │                    │
+   │              │ PricingEngine.calc() ← promotions cache                 │
+   │              │                   │                │                    │
+   │  กด "ชำระเงิน" │                   │                │                    │
+   ├─────────────▶│ POST /sales  {sale_uuid, lines[], payments[]}           │
+   │              ├───────────────────────────────────▶│                    │
+   │              │                   │                │ BEGIN TRANSACTION  │
+   │              │                   │                ├───────────────────▶│
+   │              │                   │                │ 1 INSERT sales (ON DUPLICATE
+   │              │                   │                │   KEY sale_uuid → return existing)
+   │              │                   │                │ 2 INSERT sale_items
+   │              │                   │                │ 3 INSERT stock_ledger (delta −qty)
+   │              │                   │                │ 4 UPDATE stock_balance
+   │              │                   │                │   WHERE qty &gt;= n  ← optimistic
+   │              │                   │                │ 5 INSERT member_point_ledger
+   │              │                   │                │ COMMIT             │
+   │              │                   │                │◀───────────────────┤
+   │              │◀── 201 {receipt_no, points_after, stock_after} ─────────┤
+   │              │ mark local sale = SYNCED           │                    │
+   │              ├──────────────────▶│                │                    │
+   │  ใบเสร็จ 58mm  │ ESC/POS → printer │                │                    │
+   │◀─────────────┤                   │                │                    │
+   │              │                   │  WS broadcast "stock_changed" ─────▶ ทุก client
+   │              │                   │                │                    │
+   ⏱ Total ~120–250 ms (LAN) — UI ไม่เคยรอเกิน 1 เฟรมเพราะพิมพ์ใบเสร็จแบบ optimistic
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">1.3 Sequence Diagram — Offline &amp; Reconnect Syncing</h3>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto;">
+      <pre style="font-size: 12.5px; line-height: 1.55; color: var(--color-neutral-900);">
+Cashier      Client Node        Outbox Queue        Master Node
+   │              │                  │                   │
+   │              │ ✗ heartbeat timeout (3 ครั้ง × 5s)    │
+   │              │─────── X ────────────────────────────┤  LAN ขาด
+   │              │ state = OFFLINE  │                   │
+   │              │ 🔴 แสดง Status Bar: "ออฟไลน์ · คิว 0" │
+   │              │ ปิดปุ่ม: บัตรเครดิต / ตรวจแต้ม realtime │
+   │              │                  │                   │
+   │ ขายบิล #1     │                  │                   │
+   ├─────────────▶│ คำนวณจาก local cache ทั้งหมด           │
+   │              │ INSERT sales(status=PENDING)          │
+   │              ├─────────────────▶│ enqueue #1        │
+   │              │ ตัด stock_local (advisory) −2         │
+   │◀── พิมพ์ใบเสร็จ (มีสัญลักษณ์ * ท้ายเลขบิล = offline)  │
+   │              │ 🟠 "ออฟไลน์ · คิว 1"                  │
+   │              │                  │                   │
+   │ ขายบิล #2..#37│                  │ enqueue #2..#37   │
+   │              │ 🟠 "ออฟไลน์ · คิว 37"                 │
+   │              │                  │                   │
+   │              │ ✓ heartbeat กลับมา                    │
+   │              │◀─────────────────────────────────────┤
+   │              │ state = SYNCING  │                   │
+   │              │ 🔵 "กำลังซิงก์ 0/37"                   │
+   │              │ POST /sync/batch (ครั้งละ 20 บิล, ordered by client_seq)
+   │              ├─────────────────────────────────────▶│
+   │              │                  │  for each sale:   │
+   │              │                  │   • idempotent by sale_uuid
+   │              │                  │   • replay stock_ledger
+   │              │                  │   • ตรวจ oversell → flag CONFLICT
+   │              │◀── 200 {accepted:[…], conflicts:[…]} ┤
+   │              │ mark SYNCED / CONFLICT               │
+   │              │ pull delta config + stock ใหม่ทับ local
+   │              │ 🟢 "ออนไลน์ · ซิงก์ครบ"                │
+   │              │ ถ้ามี conflict → 🟠 Badge "ต้องตรวจสอบ 2 รายการ" → หน้า Reconcile
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">1.4 Conflict Resolution — ตัดสต็อกชิ้นเดียวกันพร้อมกันขณะออฟไลน์</h3>
+    <p style="font-size: 15px; line-height: 1.75; color: var(--color-neutral-700); max-width: 76ch; margin: 0 0 18px;">หลักคิด: <strong>ขายไปแล้วคือขายไปแล้ว — ห้าม rollback บิลลูกค้า</strong> ระบบจึงไม่ใช่ "แก้ conflict" แต่เป็น "ยอมรับทุกบิล แล้วบันทึกว่าสต็อกติดลบเพราะอะไร" (Accept-and-Reconcile) ตามหลัก Commutative Ledger — เพราะ INSERT ledger เป็น operation ที่สลับลำดับกันได้ ผลรวมเท่าเดิมเสมอ</p>
+
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto; margin-bottom: 20px;">
+      <pre style="font-size: 12.5px; line-height: 1.55; color: var(--color-neutral-900);">
+สถานการณ์: สินค้า SKU-A มีสต็อกจริง 5 ชิ้น, LAN ล่ม 40 นาที
+
+  Client #01 (offline)  ขาย 3 ชิ้น  → local stock 5→2   queue: S-01(3)
+  Client #02 (offline)  ขาย 4 ชิ้น  → local stock 5→1   queue: S-02(4)
+                                       รวมขายจริง 7 ชิ้น  แต่มีของ 5
+
+  reconnect → Master replay ledger ตาม (occurred_at, terminal_id) :
+  ┌────────────┬──────┬─────────┬──────────────────────────────────┐
+  │ ledger     │ qty  │ balance │ action                           │
+  ├────────────┼──────┼─────────┼──────────────────────────────────┤
+  │ opening    │  +5  │    5    │ —                                │
+  │ S-01 09:12 │  −3  │    2    │ ACCEPTED                         │
+  │ S-02 09:31 │  −4  │   −2    │ ACCEPTED + flag OVERSELL(2)      │
+  └────────────┴──────┴─────────┴──────────────────────────────────┘
+
+  → สร้าง stock_exception 1 แถว: {sku:'SKU-A', shortfall:2, sale_uuids:[S-02]}
+  → Master Dashboard เด้ง alert "สินค้าขายเกินสต็อก 2 ชิ้น (SKU-A)"
+  → พนักงานเลือก: [นับสต็อกใหม่] [สั่งของด่วน] [ติดต่อลูกค้าคืนเงิน]
+      </pre>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;">
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-top: 3px solid var(--color-accent); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600);">LAYER 1 — ป้องกัน</div>
+        <h4 style="font-size: 15px; font-weight: 600; margin: 8px 0 8px;">Soft Reservation</h4>
+        <p style="font-size: 13.5px; line-height: 1.7; color: var(--color-neutral-700); margin: 0;">ตอน online: Master กัน quota สต็อกให้แต่ละ client ตามยอดขายเฉลี่ย (เช่น สินค้าเสี่ยงหมด แบ่ง client ละ 30%) เมื่อ offline client ขายได้ไม่เกิน quota ตัวเอง → oversell แทบเป็นศูนย์</p>
+      </div>
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-top: 3px solid var(--color-accent-2); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600);">LAYER 2 — เตือน</div>
+        <h4 style="font-size: 15px; font-weight: 600; margin: 8px 0 8px;">Offline Threshold Warning</h4>
+        <p style="font-size: 13.5px; line-height: 1.7; color: var(--color-neutral-700); margin: 0;">ขณะ offline ถ้าสินค้าเหลือ local ≤ 20% ของ snapshot ล่าสุด → ขึ้นป้ายส้ม “สต็อกอาจไม่ตรง” บนรายการนั้น แคชเชียร์ตัดสินใจได้เอง ไม่บล็อกการขาย</p>
+      </div>
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-top: 3px solid var(--color-accent-800); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600);">LAYER 3 — แก้ทีหลัง</div>
+        <h4 style="font-size: 15px; font-weight: 600; margin: 8px 0 8px;">Reconcile Worklist</h4>
+        <p style="font-size: 13.5px; line-height: 1.7; color: var(--color-neutral-700); margin: 0;">ทุก oversell กลายเป็น task ที่ต้องปิดโดยมนุษย์ พร้อม audit trail ครบ (ใครขาย เครื่องไหน เวลาใด บิลอะไร) — ไม่มีการลบข้อมูลอัตโนมัติ</p>
+      </div>
+    </div>
+
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 22px; margin-top: 20px;">
+      <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 12px;">กฎการชนกันของข้อมูลประเภทอื่น</h4>
+      <pre style="font-size: 12.5px; line-height: 1.75; color: var(--color-neutral-800); overflow-x: auto;">
+ประเภทข้อมูล            กลยุทธ์                       เหตุผล
+────────────────────────────────────────────────────────────────────────────────
+sales / sale_items      Append-only + UUID idempotent  บิลห้ามหาย ห้ามซ้ำ
+stock                   Commutative ledger + oversell  ลำดับไม่สำคัญ ผลรวมสำคัญ
+member points           Ledger + recompute balance     กันแต้มหายจากการ overwrite
+member profile          LWW (last-write-wins by ts)    ข้อมูลไม่ critical
+products / prices       Master wins เสมอ (one-way)     client ไม่มีสิทธิ์แก้
+promotions              Master wins + effective_at     บิล offline ใช้ rule snapshot
+                                                       ที่ฝังไว้ในบิล (ราคาไม่ย้อนแก้)
+payment_config          Master wins ทันทีที่ reconnect  ความปลอดภัยทางการเงิน
+      </pre>
+    </div>
+  </section>
+
+  <!-- ===================== PART 2 ===================== -->
+  <section id="part2" style="padding-top: 72px;">
+    <div style="display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--color-text); padding-bottom: 12px;">
+      <span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-accent); font-weight: 600;">PART 02</span>
+      <h2 style="font-size: 31px; font-family: var(--font-heading); font-weight: 400; margin: 0; letter-spacing: -0.01em;">UI/UX Wireframe &amp; Layout Specifications</h2>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 34px 0 6px;">2.1 Interactive Prototype — กดเล่นได้จริง</h3>
+    <p style="font-size: 15px; line-height: 1.75; color: var(--color-neutral-700); max-width: 76ch; margin: 0 0 18px;">สลับโหมด UI, สลับสถานะออนไลน์/ออฟไลน์ (ดูคิว sync เดินจริง), เพิ่มสินค้าลงตะกร้า, ผูกสมาชิก, และเปิดหน้าชำระเงินได้ — โปรโมชัน Bundle คำนวณสดตามตรรกะใน Part 04</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;">
+      <div style="display: flex; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); background: var(--color-neutral-100); padding: 3px; gap: 3px;">
+        <button onClick="{{ setList }}" style="{{ listBtn }}">⌨ Barcode / List View</button>
+        <button onClick="{{ setGrid }}" style="{{ gridBtn }}">▦ Visual Grid / Touch</button>
+      </div>
+      <button onClick="{{ toggleOnline }}" style="{{ netBtn }}">{{ netBtnLabel }}</button>
+      <button onClick="{{ resetDemo }}" style="font-family: var(--font-mono); font-size: 12px; padding: 9px 14px; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); background: var(--color-neutral-100); color: var(--color-neutral-700); cursor: pointer;" style-hover="border-color: var(--color-accent-500); color: var(--color-neutral-900);">↺ reset</button>
+      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--color-neutral-600);">ลองกด “ตัดการเชื่อมต่อ” แล้วขายต่อ</span>
+    </div>
+
+    <!-- ===== POS APP SHELL ===== -->
+    <div style="border: 1px solid var(--color-neutral-300); border-radius: var(--radius-lg); overflow: hidden; background: var(--ink-900); box-shadow: var(--shadow-lg);">
+      <!-- status bar -->
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--ink-800); border-bottom: 1px solid var(--ink-600); gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+          <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-neutral-100); letter-spacing: 0.04em;">{{ shopName }}</div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-500);">POS-03 · สาขาสุขุมวิท · แคชเชียร์: นภัส</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="{{ statusPill }}">
+            <span style="{{ statusDot }}"></span>
+            <span>{{ statusText }}</span>
+          </div>
+          <div style="{{ queuePill }}">คิวรอซิงก์ {{ queueCount }}</div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-500); padding: 6px 10px; border: 1px solid var(--ink-600);">{{ clock }}</div>
+        </div>
+      </div>
+
+      <!-- offline banner -->
+      <sc-if value="{{ showOfflineBanner }}" hint-placeholder-val="{{ false }}">
+        <div style="background: var(--color-accent-600); color: var(--color-neutral-100); padding: 9px 16px; font-size: 13px; display: flex; gap: 10px; align-items: center;">
+          <span style="font-family: var(--font-mono); font-weight: 600;">OFFLINE MODE</span>
+          <span>ขายต่อได้ตามปกติ — บิลถูกเก็บในคิวและจะซิงก์อัตโนมัติเมื่อกลับมาออนไลน์ · ช่องทางบัตรเครดิตถูกปิดชั่วคราว</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showSyncBanner }}" hint-placeholder-val="{{ false }}">
+        <div style="background: var(--color-accent-2-600); color: var(--color-neutral-100); padding: 9px 16px; font-size: 13px; display: flex; gap: 10px; align-items: center;">
+          <span style="font-family: var(--font-mono); font-weight: 600;">SYNCING</span>
+          <span>กำลังส่งบิลค้างขึ้น Master — {{ queueCount }} รายการคงเหลือ</span>
+        </div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: 1fr 372px; min-height: 560px;">
+        <!-- LEFT: catalog -->
+        <div style="padding: 16px; border-right: 1px solid var(--ink-600); min-width: 0;">
+          <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+            <div>
+              <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <div style="flex: 1; display: flex; align-items: center; gap: 10px; background: #3b352c; border: 1px solid var(--ink-500); border-radius: 999px; padding: 0 18px;">
+                  <span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-accent-2-400);">⌗</span>
+                  <input value="{{ query }}" onChange="{{ onQuery }}" placeholder="สแกนบาร์โค้ด หรือพิมพ์ชื่อ/รหัสสินค้า…" style="flex: 1; background: transparent; border: 0; outline: none; color: var(--color-neutral-100); font-family: var(--font-mono); font-size: 14px; padding: 13px 0;" />
+                  <span style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-500);">F2 ค้นหา · F9 ชำระเงิน</span>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 92px 1fr 96px 86px 74px; gap: 0; font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-500); padding: 0 10px 8px; border-bottom: 1px solid var(--ink-600);">
+                <div>BARCODE</div><div>สินค้า</div><div style="text-align: right;">ราคา</div><div style="text-align: right;">คงเหลือ</div><div></div>
+              </div>
+              <sc-for list="{{ visible }}" as="p" hint-placeholder-count="7">
+                <div onClick="{{ p.add }}" style="display: grid; grid-template-columns: 92px 1fr 96px 86px 74px; align-items: center; gap: 0; padding: 11px 10px; border-bottom: 1px solid var(--ink-700); cursor: pointer; color: var(--color-neutral-200);" style-hover="background: var(--ink-800);">
+                  <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--color-neutral-400);">{{ p.code }}</div>
+                  <div style="min-width: 0;">
+                    <div style="font-size: 14px;">{{ p.name }}</div>
+                    <div style="font-size: 11.5px; color: var(--color-neutral-500);">{{ p.meta }}</div>
+                  </div>
+                  <div style="text-align: right; font-family: var(--font-mono); font-size: 14px;">{{ p.priceText }}</div>
+                  <div style="text-align: right; font-family: var(--font-mono); font-size: 12.5px; color: {{ p.stockColor }};">{{ p.stockText }}</div>
+                  <div style="text-align: right;"><span style="font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--ink-500); padding: 5px 9px; color: var(--color-neutral-300);">+ เพิ่ม</span></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
+                <sc-for list="{{ categories }}" as="c" hint-placeholder-count="5">
+                  <button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                <sc-for list="{{ visible }}" as="p" hint-placeholder-count="8">
+                  <div onClick="{{ p.add }}" style="background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-md); cursor: pointer; overflow: hidden; display: flex; flex-direction: column;" style-hover="border-color: var(--color-accent-500); transform: translateY(-2px);">
+                    <div style="aspect-ratio: 1 / 1; background: repeating-linear-gradient(135deg, #3f392f 0 6px, #363028 6px 12px); display: flex; align-items: center; justify-content: center; position: relative;">
+                      <span style="font-family: var(--font-mono); font-size: 10px; color: var(--color-neutral-500); text-align: center; padding: 0 8px;">{{ p.slot }}</span>
+                      <span style="{{ p.badgeStyle }}">{{ p.badge }}</span>
+                    </div>
+                    <div style="padding: 10px;">
+                      <div style="font-size: 13.5px; color: var(--color-neutral-200); line-height: 1.35; min-height: 36px;">{{ p.name }}</div>
+                      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px;">
+                        <span style="font-family: var(--font-mono); font-size: 15px; color: var(--color-neutral-100);">{{ p.priceText }}</span>
+                        <span style="font-family: var(--font-mono); font-size: 11px; color: {{ p.stockColor }};">{{ p.stockText }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <!-- RIGHT: cart -->
+        <div style="display: flex; flex-direction: column; background: #332e27;">
+          <div style="padding: 14px 16px; border-bottom: 1px solid var(--ink-600); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-500);">ORDER {{ orderNo }}</div>
+              <div style="font-size: 14px; color: var(--color-neutral-100); margin-top: 2px;">{{ memberLabel }}</div>
+            </div>
+            <button onClick="{{ toggleMember }}" style="font-family: var(--font-mono); font-size: 11px; padding: 7px 14px; border-radius: 999px; background: transparent; border: 1px solid var(--ink-500); color: var(--color-neutral-300); cursor: pointer;" style-hover="border-color: var(--color-accent-500); color: var(--color-neutral-100);">{{ memberBtn }}</button>
+          </div>
+
+          <div style="flex: 1; overflow-y: auto; max-height: 300px;">
+            <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ true }}">
+              <div style="padding: 60px 20px; text-align: center; color: var(--color-neutral-600); font-size: 13.5px; line-height: 1.7;">ยังไม่มีรายการ<br /><span style="font-family: var(--font-mono); font-size: 11.5px;">สแกนบาร์โค้ดหรือกดสินค้าทางซ้าย</span></div>
+            </sc-if>
+            <sc-for list="{{ cartLines }}" as="l" hint-placeholder-count="0">
+              <div style="padding: 11px 16px; border-bottom: 1px solid var(--ink-700); display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start;">
+                <div style="min-width: 0;">
+                  <div style="font-size: 13.5px; color: var(--color-neutral-200);">{{ l.name }}</div>
+                  <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--color-neutral-500); margin-top: 3px;">{{ l.unitText }}</div>
+                  <sc-if value="{{ l.hasPromo }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size: 11.5px; color: var(--color-accent-2-400); margin-top: 4px;">{{ l.promoText }}</div>
+                  </sc-if>
+                </div>
+                <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                  <span style="font-family: var(--font-mono); font-size: 14px; color: var(--color-neutral-100);">{{ l.totalText }}</span>
+                  <span style="display: flex; gap: 4px;">
+                    <button onClick="{{ l.dec }}" style="width: 26px; height: 26px; border-radius: 999px; background: var(--ink-700); border: 1px solid var(--ink-500); color: var(--color-neutral-300); font-size: 13px; cursor: pointer; line-height: 1;">–</button>
+                    <button onClick="{{ l.inc }}" style="width: 26px; height: 26px; border-radius: 999px; background: var(--ink-700); border: 1px solid var(--ink-500); color: var(--color-neutral-300); font-size: 13px; cursor: pointer; line-height: 1;">+</button>
+                    <button onClick="{{ l.del }}" style="width: 26px; height: 26px; border-radius: 999px; background: transparent; border: 1px solid #643312; color: var(--color-accent-400); font-size: 12px; cursor: pointer; line-height: 1;">×</button>
+                  </span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="border-top: 1px solid var(--ink-600); padding: 14px 16px; display: flex; flex-direction: column; gap: 7px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--color-neutral-300);"><span>ยอดรวม ({{ itemCount }} ชิ้น)</span><span style="font-family: var(--font-mono);">{{ subtotalText }}</span></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--color-accent-2-400);"><span>ส่วนลดโปรโมชัน</span><span style="font-family: var(--font-mono);">{{ discountText }}</span></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--color-neutral-300);"><span>VAT 7% (included)</span><span style="font-family: var(--font-mono);">{{ vatText }}</span></div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--ink-500);">
+              <span style="font-size: 15px; color: var(--color-neutral-100);">รวมสุทธิ</span>
+              <span style="font-family: var(--font-mono); font-size: 27px; color: var(--color-neutral-100); font-weight: 600;">{{ totalText }}</span>
+            </div>
+            <sc-if value="{{ hasMember }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 11.5px; color: var(--color-accent-2-300); font-family: var(--font-mono);">+{{ pointsEarn }} แต้ม · คงเหลือหลังซื้อ {{ pointsAfter }}</div>
+            </sc-if>
+            <button onClick="{{ openPay }}" style="{{ payBtn }}">ชำระเงิน · F9</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- payment sheet -->
+      <sc-if value="{{ payOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="border-top: 1px solid var(--ink-600); background: var(--ink-800); padding: 18px 16px; animation: slideUp 180ms ease-out;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div style="font-size: 15px; color: var(--color-neutral-100);">เลือกช่องทางชำระเงิน — <span style="font-family: var(--font-mono);">{{ totalText }}</span></div>
+            <button onClick="{{ closePay }}" style="background: transparent; border: 1px solid var(--ink-500); border-radius: 999px; color: var(--color-neutral-300); font-size: 12px; padding: 6px 14px; cursor: pointer;">ปิด</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+            <sc-for list="{{ payMethods }}" as="m" hint-placeholder-count="4">
+              <button onClick="{{ m.pick }}" style="{{ m.style }}">
+                <span style="font-size: 15px;">{{ m.label }}</span>
+                <span style="font-family: var(--font-mono); font-size: 11px; opacity: 0.75;">{{ m.note }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="margin-top: 12px; font-family: var(--font-mono); font-size: 11.5px; color: var(--color-neutral-500); line-height: 1.7;">{{ payHint }}</div>
+        </div>
+      </sc-if>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 44px 0 10px;">2.2 ASCII Layout Map — Mode A: Barcode / List View</h3>
+    <p style="font-size: 15px; line-height: 1.75; color: var(--color-neutral-700); max-width: 76ch; margin: 0 0 16px;">เป้าหมาย: ปิดการขาย 1 บิลด้วยคีย์บอร์ดล้วน ไม่ต้องแตะจอเลย · ความหนาแน่นสูง · แถวสูง 44px รองรับ 12 รายการต่อจอโดยไม่ต้องเลื่อน</p>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto;">
+      <pre style="font-size: 12px; line-height: 1.5; color: var(--color-neutral-900);">
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│ STATUS BAR                                                                    40px │
+│ [ร้าน/สาขา] [POS-03 · แคชเชียร์]        🟢 ONLINE  │ คิว 0 │ 14:22:07 │ [≡ เมนู]    │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│ ⌗ SCAN INPUT (always focused, auto-refocus 200ms)                             56px │
+│ ┌────────────────────────────────────────────────────────────────────────────────┐ │
+│ │ 8851234567890▮                             F2 ค้นหา · F4 สมาชิก · F9 ชำระเงิน  │ │
+│ └────────────────────────────────────────────────────────────────────────────────┘ │
+├──────────────────────────────────────────────────────┬─────────────────────────────┤
+│ ITEM LIST (63% width)                                │ CART PANEL (37%, 372px min) │
+│ ┌──────┬───────────────────────┬────────┬──────┬───┐ │ ORDER #A-0912               │
+│ │BARCODE│ ชื่อสินค้า / หน่วย     │ ราคา  │คงเหลือ│ + │ │ 👤 คุณศิริพร (Gold) 1,240p  │
+│ ├──────┼───────────────────────┼────────┼──────┼───┤ ├─────────────────────────────┤
+│ │885…90│ น้ำดื่มสิงห์ 600ml     │  14.00 │  248 │[+]│ │ 1  น้ำดื่มสิงห์ 600ml        │
+│ │885…13│ มาม่าต้มยำกุ้ง         │   7.00 │   12⚠│[+]│ │    2 × 14.00        28.00   │
+│ │885…44│ ค่าบริการห่อของขวัญ    │  20.00 │   ∞  │[+]│ │    🏷 ซื้อ 3 แถม 1 (−14.00) │
+│ │  ⋮   │  ⋮                    │   ⋮    │  ⋮   │ ⋮ │ │ 2  มาม่าต้มยำกุ้ง            │
+│ └──────┴───────────────────────┴────────┴──────┴───┘ │    5 × 7.00         35.00   │
+│                                                      │ ─────────────────────────── │
+│ แถว = 44px · hover ทั้งแถว · Enter = เพิ่มแถวที่เลือก  │ ยอดรวม (7)         63.00    │
+│ ↑↓ เลื่อน · Ctrl+↑↓ แก้จำนวนในตะกร้า                  │ ส่วนลด             −14.00   │
+│ ∞ = สินค้าไม่นับสต็อก (service / non-stock)           │ VAT 7% incl.         3.20   │
+│ ⚠ = ต่ำกว่า reorder point                            │ ═══════════════════════════ │
+│                                                      │ รวมสุทธิ         ฿ 49.00    │
+│                                                      │ +49 แต้ม → 1,289            │
+│                                                      │ ┌─────────────────────────┐ │
+│                                                      │ │   ชำระเงิน · F9         │ │
+│                                                      │ └─────────────────────────┘ │
+└──────────────────────────────────────────────────────┴─────────────────────────────┘
+KEYBOARD MAP  F1 ช่วยเหลือ │ F2 ค้นหาสินค้า │ F3 ราคาพิเศษ │ F4 ผูกสมาชิก │ F5 พักบิล
+              F6 เรียกบิลพัก │ F7 ยกเลิกรายการ │ F8 ส่วนลดท้ายบิล │ F9 ชำระเงิน
+              F10 เปิดลิ้นชัก │ F11 คืนสินค้า │ ESC ล้างช่องสแกน │ * ค้นด้วยชื่อ
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">2.3 ASCII Layout Map — Mode B: Visual Grid / Touch View</h3>
+    <p style="font-size: 15px; line-height: 1.75; color: var(--color-neutral-700); max-width: 76ch; margin: 0 0 16px;">เป้าหมาย: คาเฟ่/ร้านอาหาร · แตะสั่งเร็ว · ปุ่มขั้นต่ำ 88×88px (2× ของ 44px hit target) · ไม่มีคีย์บอร์ด · รองรับตัวเลือกสินค้า (หวานน้อย/ร้อน-เย็น)</p>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto;">
+      <pre style="font-size: 12px; line-height: 1.5; color: var(--color-neutral-900);">
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│ STATUS BAR   [โต๊ะ 4 · Dine-in ▾]        🟠 OFFLINE · คิว 12 │ 14:22 │ [≡]     40px │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│ CATEGORY TABS (แนวนอน scroll, ปุ่มสูง 56px)                                    56px │
+│ [ ทั้งหมด ][ กาแฟร้อน ][ กาแฟเย็น ][ ชา ][ ขนม ][ อาหาร ][ ท็อปปิ้ง ]              │
+├──────────────────────────────────────────────────────┬─────────────────────────────┤
+│ PRODUCT GRID  4 คอลัมน์ (จอ 15" / 1366px)            │ CART PANEL (372px)          │
+│                                                      │ ORDER #C-0034 · โต๊ะ 4      │
+│ ┌────────────┐┌────────────┐┌────────────┐┌────────┐ │ 👤 กดเพื่อผูกสมาชิก          │
+│ │ ┌────────┐ ││ ┌────────┐ ││ ┌────────┐ ││┌──────┐│ ├─────────────────────────────┤
+│ │ │ IMAGE  │ ││ │ IMAGE  │ ││ │ IMAGE  │ │││IMAGE ││ │ ลาเต้ (ร้อน)                │
+│ │ │ 1:1    │ ││ │ 1:1    │ ││ │  🏷คู่หู │ │││      ││ │ 1 × 65.00          65.00    │
+│ │ └────────┘ ││ └────────┘ ││ └────────┘ ││└──────┘│ │   • หวานน้อย                │
+│ │ อเมริกาโน่  ││ ลาเต้      ││ คาปูชิโน่   ││ มัทฉะ  │ │ ครัวซองต์                    │
+│ │ ฿55    120 ││ ฿65     98 ││ ฿65     98 ││฿75  40│ │ 1 × 45.00          45.00    │
+│ └────────────┘└────────────┘└────────────┘└────────┘ │ 🏷 Set กาแฟ+เบเกอรี่ −15.00  │
+│ ┌────────────┐┌────────────┐┌────────────┐┌────────┐ │ ─────────────────────────── │
+│ │    …       ││    …       ││    …       ││   …    │ │ ยอดรวม (2)         110.00   │
+│ └────────────┘└────────────┘└────────────┘└────────┘ │ ส่วนลด             −15.00   │
+│                                                      │ ═══════════════════════════ │
+│ การ์ด = 190×236px · แตะ 1 ครั้ง = เพิ่ม 1              │ รวมสุทธิ         ฿ 95.00    │
+│ แตะค้าง 400ms = เปิด Option Sheet (ขนาด/หวาน/ร้อนเย็น) │ ┌─────────────────────────┐ │
+│ 🏷 มุมขวาบน = อยู่ในโปรโมชัน · เทาทั้งใบ = ของหมด       │ │   ชำระเงิน  ฿95.00      │ │
+│                                                      │ └─────────────────────────┘ │
+└──────────────────────────────────────────────────────┴─────────────────────────────┘
+OPTION SHEET (แตะค้าง)          RESPONSIVE
+┌─────────────────────────┐     ≥1600px → 5 คอลัมน์   1366px → 4 คอลัมน์
+│ ลาเต้            ฿65    │     1024px → 3 คอลัมน์    &lt;900px → ตะกร้าเป็น bottom sheet
+│ ขนาด  [ปกติ][+10 ใหญ่]  │
+│ อุณหภูมิ [ร้อน][เย็น +5] │     TOUCH RULES
+│ ความหวาน [0][25][50][100]│     • ปุ่มขั้นต่ำ 88×88px  • ระยะห่างปุ่ม ≥12px
+│ ท็อปปิ้ง [ช็อตพิเศษ +15] │     • ไม่มี hover-only affordance  • feedback ≤100ms
+│ [ ยกเลิก ][ เพิ่ม ฿75 ] │     • ปุ่มทำลาย (ลบ/ยกเลิก) ต้องยืนยัน 2 ขั้น
+└─────────────────────────┘
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">2.4 Status &amp; Offline Notification System</h3>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto; margin-bottom: 18px;">
+      <pre style="font-size: 12.5px; line-height: 1.7; color: var(--color-neutral-900);">
+STATE          สีป้าย            ข้อความบน Status Bar          พฤติกรรมระบบ
+──────────────────────────────────────────────────────────────────────────────────────
+ONLINE         🟢 เขียว          "ออนไลน์ · ซิงก์ครบ"          ทุกช่องทางชำระเปิด
+                                                              stock realtime
+SYNCING        🔵 น้ำเงิน (pulse) "กำลังซิงก์ 12/37"            แถบ progress ใต้ status bar
+                                                              ขายต่อได้ปกติ
+DEGRADED       🟡 เหลือง         "สัญญาณช้า · ping 1,240ms"     สลับเป็น write-behind
+                                                              บัตรเครดิตยังใช้ได้ (timeout 8s)
+OFFLINE        🟠 ส้ม (pulse)    "ออฟไลน์ · คิว 37"             แบนเนอร์ส้มเต็มความกว้าง
+                                                              ปิดบัตรเครดิต, แต้ม = ประมาณการ
+                                                              ใบเสร็จมี * ท้ายเลขบิล
+CONFLICT       🔴 แดง            "ต้องตรวจสอบ 2 รายการ"         คลิก → หน้า Reconcile
+                                                              (เฉพาะสิทธิ์ผู้จัดการ)
+
+RULES
+• ห้ามใช้ modal บล็อกหน้าจอสำหรับสถานะเครือข่าย — แคชเชียร์ต้องขายต่อได้เสมอ
+• เปลี่ยน state ต้องมี transition ≥400ms กัน flicker ตอนสัญญาณกระพริบ
+• คิว &gt; 50 บิล หรือ offline &gt; 4 ชม. → เพิ่มไอคอน ⚠ และแจ้งเตือนผู้จัดการผ่าน Master
+• เสียง: ออฟไลน์ = beep ต่ำ 1 ครั้ง / ซิงก์ครบ = beep สูง 1 ครั้ง (ปิดได้ในตั้งค่า)
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">2.5 Receipt Layout Specification</h3>
+    <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start;">
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 22px;">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600); margin-bottom: 12px;">A4 — ใบกำกับภาษีเต็มรูปแบบ · 210×297mm · margin 15mm · Sarabun 10pt</div>
+        <pre style="font-size: 10.5px; line-height: 1.45; color: var(--color-neutral-900); overflow-x: auto;">
+┌──────────────────────────────────────────────────────────┐ ▲
+│ [LOGO 40×40mm]        ใบเสร็จรับเงิน/ใบกำกับภาษี          │ │ HEADER
+│ บริษัท ตัวอย่าง จำกัด (สำนักงานใหญ่)     เลขที่ INV-2026… │ │ 45mm
+│ 123 ถ.สุขุมวิท กทม. 10110              วันที่ 25/07/2026 │ │
+│ เลขประจำตัวผู้เสียภาษี 0105551234567    POS-03 / นภัส    │ │
+├──────────────────────────────────────────────────────────┤ ▼
+│ ลูกค้า: บจก. เอบีซี           เลขผู้เสียภาษี 010555…      │ ▲ CUSTOMER
+│ ที่อยู่: 99/1 ถ.พระราม 4 …    สมาชิก: GOLD #10248        │ ▼ 20mm
+├────┬──────────────┬─────┬──────┬────────┬────────┬───────┤ ▲
+│ #  │ รายการ        │จำนวน│หน่วย │ ราคา/น │ ส่วนลด │ รวม   │ │
+├────┼──────────────┼─────┼──────┼────────┼────────┼───────┤ │ ITEMS
+│ 1  │ น้ำดื่ม 600ml │  24 │ ขวด  │  14.00 │  14.00 │322.00 │ │ ยืดตาม
+│ 2  │ ค่าบริการห่อ  │   1 │ ครั้ง│  20.00 │   0.00 │ 20.00 │ │ เนื้อหา
+│    │ (ไม่นับสต็อก)  │     │      │        │        │       │ │
+├────┴──────────────┴─────┴──────┴────────┴────────┴───────┤ ▼
+│                            มูลค่าก่อนภาษี      319.63    │ ▲
+│                            ส่วนลดรวม           −14.00    │ │ TOTALS
+│                            ภาษีมูลค่าเพิ่ม 7%     22.37    │ │ 30mm
+│                            ═══════════════════════════   │ │
+│                            รวมทั้งสิ้น        ฿ 342.00   │ │
+│ (สามร้อยสี่สิบสองบาทถ้วน)                                 │ ▼
+├──────────────────────────────────────────────────────────┤
+│ ชำระโดย: PromptPay QR  ref 0182xxxx    เวลา 14:22:07     │ ▲ PAYMENT
+│ แต้มสะสม +342 → คงเหลือ 1,289 แต้ม                        │ ▼ 18mm
+├──────────────────────────────────────────────────────────┤
+│  ผู้รับเงิน ______________     ผู้รับสินค้า ______________ │ ▲ SIGN
+│                                                          │ │ 25mm
+│ [QR ตรวจสอบบิล]  เอกสารออกเป็นชุด 1/2 (ต้นฉบับ/สำเนา)     │ ▼
+└──────────────────────────────────────────────────────────┘
+เทคนิค: PHP 8 + mPDF/Dompdf → PDF → CUPS/IPP ไปยัง network printer
+        ฟอนต์ Sarabun ฝังในไฟล์ · รองรับ e-Tax Invoice (XML แนบภายหลัง)</pre>
+      </div>
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 22px;">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--color-neutral-600); margin-bottom: 12px;">58mm THERMAL — 32 ตัวอักษร/บรรทัด · ESC/POS</div>
+        <pre style="font-size: 10.5px; line-height: 1.5; color: var(--color-neutral-900);">
+┌────────────────────────────────┐
+│      [LOGO 200×80 px 1-bit]    │ ESC * raster
+│        ร้านตัวอย่าง สาขาสุขุมวิท  │ center, 2× สูง
+│    123 ถ.สุขุมวิท กทม. 10110    │ center, ปกติ
+│    TAX ID 0105551234567        │
+│    โทร 02-123-4567             │
+│--------------------------------│
+│ เลขที่ A-0912*   25/07/26 14:22│ * = ขายตอน offline
+│ POS-03  แคชเชียร์: นภัส         │
+│ สมาชิก: GOLD #10248            │
+│--------------------------------│
+│ น้ำดื่มสิงห์ 600ml               │ ชื่อบรรทัดเต็ม
+│   24 x 14.00           336.00  │ จำนวน ซ้าย / ยอด ขวา
+│   ** ซื้อ 12 แถม 1     -14.00  │ สีเทา = ส่วนลด
+│ ค่าบริการห่อของขวัญ              │
+│    1 x 20.00            20.00  │
+│--------------------------------│
+│ รวม (25)               356.00  │
+│ ส่วนลด                  -14.00  │
+│ VAT 7% (included)       22.37  │
+│ ================================│
+│ สุทธิ               ฿  342.00  │ 2× กว้าง+สูง
+│ PromptPay QR           342.00  │
+│ ทอน                      0.00  │
+│--------------------------------│
+│ แต้มครั้งนี้ +342               │
+│ แต้มคงเหลือ 1,289              │
+│--------------------------------│
+│         [QR CODE 8×8mm]        │ ตรวจสอบบิล/รีวิว
+│      ขอบคุณที่ใช้บริการค่ะ        │
+│   คืน/เปลี่ยนภายใน 7 วัน         │
+│                                │ feed 3 บรรทัด
+└────────────────────────────────┘ GS V 1 = ตัดกระดาษ
+
+RULES
+• กว้าง 384 dots (58mm, 203dpi) = 32 ตัวอักษร
+• ชื่อสินค้าไทยยาว → ตัดขึ้นบรรทัดใหม่ ไม่ย่อ
+• ตัวเลขชิดขวาเสมอด้วย str_pad()
+• Escape: ESC @ (init), ESC a (align),
+  GS ! (ขนาด), GS V (cut), ESC p (เปิดลิ้นชัก)
+• Driver: PHP escpos-php ผ่าน USB/Network/Bluetooth
+• Fallback: พิมพ์ไม่ได้ → เก็บใน print_queue + ปุ่มพิมพ์ซ้ำ</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PART 3 ===================== -->
+  <section id="part3" style="padding-top: 72px;">
+    <div style="display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--color-text); padding-bottom: 12px;">
+      <span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-accent); font-weight: 600;">PART 03</span>
+      <h2 style="font-size: 31px; font-family: var(--font-heading); font-weight: 400; margin: 0; letter-spacing: -0.01em;">Database Schema &amp; Master Configuration</h2>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 34px 0 10px;">3.1 ER Overview</h3>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 26px; overflow-x: auto;">
+      <pre style="font-size: 12px; line-height: 1.55; color: var(--color-neutral-900);">
+ branches ──┬─&lt; terminals ──&lt; sales ──┬─&lt; sale_items ──&gt; products ──&lt; product_barcodes
+            │                          ├─&lt; sale_payments ──&gt; payment_methods
+            ├─&lt; users ─────────────────┘                    (เปิด/ปิดจาก payment_config)
+            ├─&lt; stock_balance ──&gt; products
+            └─&lt; stock_ledger ───&gt; products   (append-only, ทุกการเคลื่อนไหว)
+
+ members ──┬─&lt; member_point_ledger ──&gt; sales
+           └─&lt; sales (nullable)
+
+ promotions ──┬─&lt; promotion_rules ──&lt; promotion_rule_items ──&gt; products / categories
+              └─&lt; sale_item_discounts ──&gt; sale_items   (snapshot rule ที่ใช้จริง)
+
+ sync_outbox (client เท่านั้น) ──&gt; sync_log (master) ──&gt; stock_exceptions
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">3.2 Table Schema (MariaDB 10 · InnoDB · utf8mb4_unicode_ci)</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-accent-2-600); margin-bottom: 10px;">products · product_barcodes</div>
+        <pre style="font-size: 11.5px; line-height: 1.65; color: var(--color-neutral-800); overflow-x: auto;">CREATE TABLE products (
+  id            BIGINT UNSIGNED PK AUTO_INCREMENT,
+  uuid          CHAR(36) UNIQUE NOT NULL,
+  sku           VARCHAR(40) UNIQUE NOT NULL,
+  name_th       VARCHAR(160) NOT NULL,
+  name_en       VARCHAR(160) NULL,
+  category_id   BIGINT UNSIGNED NULL,
+  unit          VARCHAR(20) DEFAULT 'ชิ้น',
+  price         DECIMAL(12,2) NOT NULL,
+  cost          DECIMAL(12,2) DEFAULT 0,
+  vat_type      ENUM('INCLUDE','EXCLUDE','EXEMPT'),
+  track_stock   TINYINT(1) DEFAULT 1,   -- 0 = service
+  reorder_point INT DEFAULT 0,
+  image_url     VARCHAR(255) NULL,      -- grid mode
+  is_active     TINYINT(1) DEFAULT 1,
+  row_version   BIGINT NOT NULL,        -- delta sync
+  updated_at    DATETIME(3),
+  INDEX(category_id), INDEX(row_version)
+);
+CREATE TABLE product_barcodes (
+  barcode    VARCHAR(64) PK,
+  product_id BIGINT UNSIGNED FK,
+  pack_qty   DECIMAL(12,3) DEFAULT 1  -- ยกลัง/แพ็ค
+);</pre>
+      </div>
+
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-accent-2-600); margin-bottom: 10px;">stock_ledger · stock_balance · stock_exceptions</div>
+        <pre style="font-size: 11.5px; line-height: 1.65; color: var(--color-neutral-800); overflow-x: auto;">CREATE TABLE stock_ledger (        -- append only
+  id           BIGINT UNSIGNED PK AUTO_INCREMENT,
+  uuid         CHAR(36) UNIQUE NOT NULL,  -- idempotent
+  branch_id    BIGINT UNSIGNED FK,
+  product_id   BIGINT UNSIGNED FK,
+  qty_delta    DECIMAL(12,3) NOT NULL,    -- +รับ / −ขาย
+  reason       ENUM('SALE','RETURN','RECEIVE',
+                    'TRANSFER','ADJUST','COUNT'),
+  ref_type     VARCHAR(20), ref_uuid CHAR(36),
+  terminal_id  BIGINT UNSIGNED,
+  occurred_at  DATETIME(3) NOT NULL,   -- เวลาที่ client ขาย
+  recorded_at  DATETIME(3) NOT NULL,   -- เวลาที่ master รับ
+  INDEX(branch_id, product_id, occurred_at)
+);
+CREATE TABLE stock_balance (       -- materialized
+  branch_id BIGINT UNSIGNED, product_id BIGINT UNSIGNED,
+  qty_on_hand DECIMAL(12,3), qty_reserved DECIMAL(12,3),
+  offline_quota DECIMAL(12,3) DEFAULT 0,
+  row_version BIGINT, PRIMARY KEY(branch_id, product_id)
+);
+CREATE TABLE stock_exceptions (
+  id BIGINT PK, product_id BIGINT, shortfall DECIMAL(12,3),
+  sale_uuids JSON, status ENUM('OPEN','RESOLVED'),
+  resolved_by BIGINT NULL, created_at DATETIME(3)
+);</pre>
+      </div>
+
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-accent-2-600); margin-bottom: 10px;">sales · sale_items · sale_payments</div>
+        <pre style="font-size: 11.5px; line-height: 1.65; color: var(--color-neutral-800); overflow-x: auto;">CREATE TABLE sales (
+  id           BIGINT UNSIGNED PK AUTO_INCREMENT,
+  sale_uuid    CHAR(36) UNIQUE NOT NULL,  -- UUIDv7 จาก client
+  receipt_no   VARCHAR(24) UNIQUE,        -- ออกที่ master
+  local_no     VARCHAR(24),               -- เลขชั่วคราวตอน offline
+  branch_id    BIGINT UNSIGNED, terminal_id BIGINT UNSIGNED,
+  user_id      BIGINT UNSIGNED, member_id BIGINT UNSIGNED NULL,
+  subtotal     DECIMAL(12,2), discount_total DECIMAL(12,2),
+  vat_amount   DECIMAL(12,2), grand_total DECIMAL(12,2),
+  status       ENUM('PAID','VOID','REFUNDED','PARKED'),
+  sync_status  ENUM('LOCAL','PENDING','SYNCED','CONFLICT'),
+  is_offline_sale TINYINT(1) DEFAULT 0,
+  promo_snapshot  JSON,   -- rule ที่ใช้จริง ณ เวลาขาย
+  occurred_at  DATETIME(3), synced_at DATETIME(3) NULL,
+  client_seq   BIGINT,    -- ลำดับบิลในเครื่องนั้น
+  INDEX(branch_id, occurred_at), INDEX(sync_status)
+);
+CREATE TABLE sale_items (
+  id BIGINT PK, sale_uuid CHAR(36) FK, line_no SMALLINT,
+  product_id BIGINT, name_snapshot VARCHAR(160),
+  qty DECIMAL(12,3), unit_price DECIMAL(12,2),
+  discount DECIMAL(12,2), line_total DECIMAL(12,2),
+  promo_id BIGINT NULL, options JSON NULL  -- หวานน้อย/ร้อน
+);
+CREATE TABLE sale_payments (
+  id BIGINT PK, sale_uuid CHAR(36) FK,
+  method_code VARCHAR(20) FK payment_methods,
+  amount DECIMAL(12,2), change_amount DECIMAL(12,2),
+  ref_no VARCHAR(64) NULL,     -- QR ref / approval code
+  captured_offline TINYINT(1) DEFAULT 0
+);</pre>
+      </div>
+
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-accent-2-600); margin-bottom: 10px;">members · member_point_ledger</div>
+        <pre style="font-size: 11.5px; line-height: 1.65; color: var(--color-neutral-800); overflow-x: auto;">CREATE TABLE members (
+  id          BIGINT UNSIGNED PK,
+  uuid        CHAR(36) UNIQUE,
+  code        VARCHAR(24) UNIQUE,   -- บัตร/บาร์โค้ดสมาชิก
+  phone       VARCHAR(20) UNIQUE,
+  name        VARCHAR(120),
+  tier        ENUM('SILVER','GOLD','PLATINUM'),
+  price_tier_id BIGINT NULL,        -- ราคาสมาชิก
+  points_balance INT DEFAULT 0,     -- derived
+  tax_id      VARCHAR(20) NULL,     -- ออกใบกำกับเต็ม
+  credit_limit DECIMAL(12,2) DEFAULT 0,  -- เงินเชื่อ
+  credit_used  DECIMAL(12,2) DEFAULT 0,
+  row_version BIGINT, is_active TINYINT(1) DEFAULT 1
+);
+CREATE TABLE member_point_ledger (  -- append only
+  id BIGINT PK, uuid CHAR(36) UNIQUE,
+  member_id BIGINT FK, sale_uuid CHAR(36) NULL,
+  points_delta INT,   -- + earn / − redeem / + adjust
+  reason ENUM('EARN','REDEEM','EXPIRE','ADJUST'),
+  expires_at DATE NULL, occurred_at DATETIME(3)
+);
+-- points_balance = SUM(points_delta) ที่ยังไม่หมดอายุ
+-- recompute หลัง sync ทุกครั้ง กันแต้มเพี้ยนจาก offline</pre>
+      </div>
+
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-accent-2-600); margin-bottom: 10px;">promotions · promotion_rules</div>
+        <pre style="font-size: 11.5px; line-height: 1.65; color: var(--color-neutral-800); overflow-x: auto;">CREATE TABLE promotions (
+  id BIGINT PK, uuid CHAR(36) UNIQUE,
+  name VARCHAR(160), 
+  type ENUM('PERCENT','AMOUNT','BUY_X_GET_Y',
+            'BUNDLE_FIXED','MIX_MATCH','STEP_QTY'),
+  scope ENUM('ITEM','CATEGORY','CART'),
+  priority SMALLINT DEFAULT 100,   -- เลขน้อย = คิดก่อน
+  stackable TINYINT(1) DEFAULT 0,  -- ใช้ร่วมโปรอื่นได้ไหม
+  member_tier_required VARCHAR(20) NULL,
+  branch_scope JSON NULL,          -- ['*'] หรือ [1,4,7]
+  starts_at DATETIME, ends_at DATETIME,
+  day_of_week JSON NULL,           -- [1,2,3] จ-พ
+  time_from TIME NULL, time_to TIME NULL,  -- happy hour
+  usage_limit INT NULL, usage_count INT DEFAULT 0,
+  row_version BIGINT, is_active TINYINT(1)
+);
+CREATE TABLE promotion_rules (
+  id BIGINT PK, promotion_id BIGINT FK,
+  group_tag VARCHAR(20),        -- 'A','B' สำหรับ mix&match
+  match_type ENUM('PRODUCT','CATEGORY','TAG'),
+  match_ids JSON,               -- [12, 88, 91]
+  min_qty DECIMAL(12,3) DEFAULT 1,
+  get_qty DECIMAL(12,3) DEFAULT 0,  -- BUY_X_GET_Y
+  discount_value DECIMAL(12,2),     -- % หรือ บาท
+  bundle_price DECIMAL(12,2) NULL   -- ราคาเหมาชุด
+);</pre>
+      </div>
+
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--color-accent-2-600); margin-bottom: 10px;">payment_methods · sync_outbox · terminals</div>
+        <pre style="font-size: 11.5px; line-height: 1.65; color: var(--color-neutral-800); overflow-x: auto;">CREATE TABLE payment_methods (
+  code VARCHAR(20) PK,           -- CASH, PROMPTPAY, CARD, CREDIT
+  label_th VARCHAR(60), label_en VARCHAR(60),
+  requires_online TINYINT(1) DEFAULT 0,
+  allow_partial TINYINT(1) DEFAULT 1,   -- แบ่งจ่าย
+  needs_ref TINYINT(1) DEFAULT 0,
+  opens_drawer TINYINT(1) DEFAULT 0,
+  config JSON,        -- merchant id, promptpay target ฯลฯ
+  sort_order SMALLINT, is_enabled TINYINT(1) DEFAULT 1
+);
+CREATE TABLE terminals (
+  id BIGINT PK, branch_id BIGINT FK,
+  code VARCHAR(20) UNIQUE,       -- POS-03
+  role ENUM('MASTER','CLIENT'),
+  ui_mode ENUM('LIST','GRID'),   -- โหมดเริ่มต้น
+  permissions JSON,              -- override จาก master
+  last_seen_at DATETIME(3), last_sync_version BIGINT,
+  printer_config JSON            -- 58mm / A4 mapping
+);
+-- ตารางนี้อยู่ใน SQLite ฝั่ง client เท่านั้น
+CREATE TABLE sync_outbox (
+  id INTEGER PK AUTOINCREMENT, entity VARCHAR(20),
+  entity_uuid CHAR(36), payload JSON, client_seq BIGINT,
+  attempts INT DEFAULT 0, last_error TEXT NULL,
+  state TEXT CHECK(state IN ('QUEUED','SENDING',
+        'ACKED','FAILED','CONFLICT')), created_at DATETIME
+);</pre>
+      </div>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">3.3 Master Configuration JSON — Payment Methods &amp; Permissions</h3>
+    <p style="font-size: 15px; line-height: 1.75; color: var(--color-neutral-700); max-width: 76ch; margin: 0 0 16px;">Client ดึงไฟล์นี้ผ่าน <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 6px;">GET /api/v1/config?terminal=POS-03&amp;since=…</code> เก็บลง local cache พร้อม <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 6px;">signature</code> (HMAC-SHA256) — ถ้าลายเซ็นไม่ตรง client จะปฏิเสธ config และใช้ชุดเดิม</p>
+    <div style="background: var(--ink-900); border: 1px solid var(--ink-600); border-radius: var(--radius-md); padding: 24px; overflow-x: auto;">
+      <pre style="font-size: 12px; line-height: 1.65; color: var(--color-neutral-200);">{
+  "config_version": 184,
+  "issued_at": "2026-07-25T14:00:00+07:00",
+  "expires_in": 86400,
+  "signature": "hmac-sha256:9f2c…",
+  "branch": { "id": 4, "code": "SKV", "name": "สาขาสุขุมวิท", "vat_rate": 7, "vat_inclusive": true },
+
+  "terminal": {
+    "code": "POS-03",
+    "role": "CLIENT",
+    "ui_mode": "GRID",
+    "offline": { "max_queue": 500, "max_hours": 24, "warn_queue_at": 50, "block_sale_at": null }
+  },
+
+  "payment_methods": [
+    { "code": "CASH",      "label_th": "เงินสด",         "enabled": true,
+      "requires_online": false, "opens_drawer": true,  "allow_partial": true,
+      "max_amount": null,     "roles": ["CASHIER","MANAGER","OWNER"] },
+
+    { "code": "PROMPTPAY", "label_th": "โอน / Thai QR",  "enabled": true,
+      "requires_online": false, "opens_drawer": false, "allow_partial": true,
+      "offline_behavior": "ALLOW_WITH_SLIP_PHOTO",
+      "config": { "qr_type": "EMVCo_TAG30", "target_type": "BILLERID",
+                  "biller_id": "010555123456700", "ref1": "{receipt_no}",
+                  "ref2": "{terminal_code}", "static_fallback": true,
+                  "verify": { "mode": "WEBHOOK", "endpoint": "/webhook/promptpay",
+                              "timeout_sec": 90, "manual_confirm_allowed": true } },
+      "roles": ["CASHIER","MANAGER","OWNER"] },
+
+    { "code": "CARD",      "label_th": "บัตรเครดิต/เดบิต", "enabled": true,
+      "requires_online": true,  "opens_drawer": false, "allow_partial": true,
+      "offline_behavior": "DISABLE",
+      "config": { "provider": "EDC_EXTERNAL", "min_amount": 20, "surcharge_pct": 0 },
+      "roles": ["CASHIER","MANAGER","OWNER"] },
+
+    { "code": "CREDIT",    "label_th": "เงินเชื่อ / ลูกหนี้", "enabled": true,
+      "requires_online": false, "opens_drawer": false, "allow_partial": false,
+      "offline_behavior": "ALLOW_WITH_LIMIT_CACHE",
+      "config": { "require_member": true, "check_credit_limit": true,
+                  "offline_max_amount": 5000, "due_days": 30 },
+      "roles": ["MANAGER","OWNER"] }
+  ],
+
+  "permissions": {
+    "CASHIER": { "sale.create": true,  "sale.void": false, "sale.refund": false,
+                 "discount.manual_max_pct": 5,  "price.override": false,
+                 "drawer.open_noSale": false,   "report.view": ["shift_summary"],
+                 "stock.adjust": false, "member.create": true, "config.edit": false },
+    "MANAGER": { "sale.create": true,  "sale.void": true,  "sale.refund": true,
+                 "discount.manual_max_pct": 20, "price.override": true,
+                 "drawer.open_noSale": true,    "report.view": ["*"],
+                 "stock.adjust": true,  "member.create": true, "config.edit": false },
+    "OWNER":   { "*": true }
+  },
+
+  "promotion_engine": {
+    "max_stack_depth": 2,
+    "rounding": "HALF_UP_2DP",
+    "apply_order": ["ITEM", "BUNDLE", "CART", "MEMBER_TIER", "MANUAL"],
+    "offline_snapshot_required": true
+  },
+
+  "printing": {
+    "default": "THERMAL_58",
+    "devices": [
+      { "id": "th1", "type": "THERMAL_58", "driver": "ESCPOS_USB", "chars_per_line": 32, "cut": true },
+      { "id": "a4",  "type": "A4_PDF", "driver": "IPP", "uri": "ipp://192.168.1.50/ipp/print" }
+    ],
+    "auto_print_on_pay": true, "reprint_limit": 3
+  }
+}</pre>
+    </div>
+
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); border-left: 3px solid var(--color-accent-2); padding: 20px; margin-top: 18px;">
+      <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 8px;">กติกาความปลอดภัยของ Config</h4>
+      <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.85; color: var(--color-neutral-800);">
+        <li>Client เก็บ config ที่เซ็นแล้วเท่านั้น — แก้ไฟล์ local เองแล้วเปิดช่องทางจ่ายเพิ่มไม่ได้ (signature ไม่ผ่าน → fallback ชุดก่อนหน้า + log ส่ง master)</li>
+        <li><code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">expires_in</code> หมดอายุขณะ offline → ยังใช้ได้แต่ปิดช่องทางที่ <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">requires_online</code> และจำกัดวงเงินเชื่อ</li>
+        <li>ทุกครั้งที่ reconnect ต้อง pull config ก่อน แล้วค่อย push บิลค้าง — กันการขายด้วยราคา/สิทธิ์เก่า</li>
+        <li>การเปิด-ปิดช่องทางจ่ายจาก Master มีผลทันทีผ่าน WebSocket push (ไม่ต้องรอรอบ 60 วินาที)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== PART 4 ===================== -->
+  <section id="part4" style="padding-top: 72px;">
+    <div style="display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--color-text); padding-bottom: 12px;">
+      <span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-accent); font-weight: 600;">PART 04</span>
+      <h2 style="font-size: 31px; font-family: var(--font-heading); font-weight: 400; margin: 0; letter-spacing: -0.01em;">Promotion &amp; Dynamic Payment Engine</h2>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 34px 0 10px;">4.1 Pricing Pipeline — ลำดับการคิดราคา</h3>
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 24px; overflow-x: auto;">
+      <pre style="font-size: 12.5px; line-height: 1.6; color: var(--color-neutral-900);">
+cart[] ──▶ ① BASE PRICE      ราคาป้าย หรือ price_tier ของสมาชิก (เลือกที่ถูกกว่า)
+       ──▶ ② ITEM PROMO      ส่วนลดรายชิ้น (%, บาท) — priority น้อยคิดก่อน
+       ──▶ ③ BUNDLE / MIX    จับกลุ่มสินค้า, BUY_X_GET_Y, ราคาเหมาชุด  ← หัวใจ
+       ──▶ ④ CART PROMO      ส่วนลดท้ายบิล (ซื้อครบ 1,000 ลด 100)
+       ──▶ ⑤ MEMBER TIER     ส่วนลดตามระดับสมาชิก (ถ้า stackable)
+       ──▶ ⑥ MANUAL          ส่วนลดมือ (จำกัดตาม discount.manual_max_pct)
+       ──▶ ⑦ VAT + ROUNDING  HALF_UP 2 ตำแหน่ง, VAT included
+       ──▶ ⑧ POINTS          คำนวณแต้ม (ไม่คิดจากยอดที่จ่ายด้วยแต้ม)
+       ──▶ total + breakdown[] (เก็บลง promo_snapshot ของบิล)
+
+กฎกันชนกัน: โปรที่ stackable = false จะ "จอง" สินค้าไว้ ห้ามโปรอื่นใช้ชิ้นเดียวกันซ้ำ
+           ถ้ามีหลายโปรใช้ได้ → เลือกชุดที่ให้ส่วนลดรวมสูงสุดแก่ลูกค้า (best-for-customer)
+      </pre>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">4.2 Pseudocode — Bundle / Mix &amp; Match Discount Engine</h3>
+    <div style="background: var(--ink-900); border: 1px solid var(--ink-600); border-radius: var(--radius-md); padding: 24px; overflow-x: auto;">
+      <pre style="font-size: 12px; line-height: 1.62; color: var(--color-neutral-200);"><span style="color: var(--color-neutral-500);">// PricingEngine.php — ทำงานเหมือนกันทั้ง Master และ Client (deterministic)</span>
+<span style="color: var(--color-neutral-500);">// input เดียวกัน → output เดียวกันเสมอ ไม่ว่า online หรือ offline</span>
+
+<span style="color: var(--color-accent-400);">function</span> calculateCart(cart, member, promotions, config):
+
+    <span style="color: var(--color-neutral-500);">// ── ① BASE PRICE ─────────────────────────────────────────</span>
+    <span style="color: var(--color-accent-400);">foreach</span> line <span style="color: var(--color-accent-400);">in</span> cart.lines:
+        line.unitPrice = product.price
+        <span style="color: var(--color-accent-400);">if</span> member <span style="color: var(--color-accent-400);">and</span> member.priceTier <span style="color: var(--color-accent-400);">has</span> product:
+            line.unitPrice = min(product.price, tierPrice(product, member))
+        line.gross    = round2(line.unitPrice * line.qty)
+        line.discount = 0
+        line.locked   = 0        <span style="color: var(--color-neutral-500);">// จำนวนชิ้นที่ถูกโปร non-stackable จองไว้</span>
+
+    <span style="color: var(--color-neutral-500);">// ── กรองโปรที่ใช้ได้จริง ณ ตอนนี้ ─────────────────────────</span>
+    active = promotions.filter(p =&gt;
+        p.isActive
+        <span style="color: var(--color-accent-400);">and</span> now() <span style="color: var(--color-accent-400);">between</span> p.startsAt, p.endsAt
+        <span style="color: var(--color-accent-400);">and</span> (p.dayOfWeek <span style="color: var(--color-accent-400);">is null or</span> today() <span style="color: var(--color-accent-400);">in</span> p.dayOfWeek)
+        <span style="color: var(--color-accent-400);">and</span> (p.timeFrom <span style="color: var(--color-accent-400);">is null or</span> nowTime() <span style="color: var(--color-accent-400);">between</span> p.timeFrom, p.timeTo)
+        <span style="color: var(--color-accent-400);">and</span> (p.branchScope <span style="color: var(--color-accent-400);">contains</span> '*' <span style="color: var(--color-accent-400);">or</span> branchId)
+        <span style="color: var(--color-accent-400);">and</span> (p.memberTierRequired <span style="color: var(--color-accent-400);">is null or</span> member?.tier <span style="color: var(--color-accent-400);">meets</span> it)
+        <span style="color: var(--color-accent-400);">and</span> (p.usageLimit <span style="color: var(--color-accent-400);">is null or</span> p.usageCount &lt; p.usageLimit)
+    ).sortBy(p =&gt; p.priority)          <span style="color: var(--color-neutral-500);">// เลขน้อยคิดก่อน</span>
+
+    breakdown = []
+
+    <span style="color: var(--color-neutral-500);">// ── ③ BUNDLE / MIX &amp; MATCH (แกนหลัก) ─────────────────────</span>
+    <span style="color: var(--color-accent-400);">foreach</span> promo <span style="color: var(--color-accent-400);">in</span> active <span style="color: var(--color-accent-400);">where</span> promo.type <span style="color: var(--color-accent-400);">in</span> [BUNDLE_FIXED, MIX_MATCH, BUY_X_GET_Y]:
+
+        <span style="color: var(--color-neutral-500);">// 1) จับคู่แต่ละกลุ่มเงื่อนไข (group A, group B, …)</span>
+        pools = {}
+        <span style="color: var(--color-accent-400);">foreach</span> rule <span style="color: var(--color-accent-400);">in</span> promo.rules:
+            pools[rule.groupTag] = cart.lines
+                .filter(l =&gt; matches(l, rule) <span style="color: var(--color-accent-400);">and</span> availableQty(l) &gt; 0)
+                .sortBy(l =&gt; -l.unitPrice)   <span style="color: var(--color-neutral-500);">// แพงสุดก่อน = ลูกค้าได้เปรียบ</span>
+
+        <span style="color: var(--color-neutral-500);">// 2) หาว่าจัดชุดได้กี่ชุด = ค่าน้อยสุดของทุกกลุ่ม (floor)</span>
+        setCount = MIN <span style="color: var(--color-accent-400);">over</span> rules ( floor( totalQty(pools[rule.groupTag]) / rule.minQty ) )
+        <span style="color: var(--color-accent-400);">if</span> setCount == 0: <span style="color: var(--color-accent-400);">continue</span>
+        <span style="color: var(--color-accent-400);">if</span> promo.maxSetsPerBill: setCount = min(setCount, promo.maxSetsPerBill)
+
+        <span style="color: var(--color-neutral-500);">// 3) คิดส่วนลดตามชนิดโปร</span>
+        <span style="color: var(--color-accent-400);">switch</span> promo.type:
+
+          <span style="color: var(--color-accent-400);">case</span> BUNDLE_FIXED:        <span style="color: var(--color-neutral-500);">// A+B = 99 บาท</span>
+              picked   = takeItems(pools, promo.rules, setCount)
+              normal   = sum(picked.unitPrice * picked.take)
+              bundleAmt= promo.rules[0].bundlePrice * setCount
+              discount = max(0, normal - bundleAmt)
+
+          <span style="color: var(--color-accent-400);">case</span> MIX_MATCH:           <span style="color: var(--color-neutral-500);">// เลือก 3 ชิ้นจากกลุ่ม ลด 15%</span>
+              picked   = takeItems(pools, promo.rules, setCount)
+              discount = round2( sum(picked.unitPrice * picked.take)
+                                 * promo.rules[0].discountValue / 100 )
+
+          <span style="color: var(--color-accent-400);">case</span> BUY_X_GET_Y:         <span style="color: var(--color-neutral-500);">// ซื้อ 3 แถม 1 (ของแถม = ถูกสุด)</span>
+              buyItems  = takeItems(pools['A'], setCount * rule.minQty)
+              freeCount = setCount * rule.getQty
+              freeItems = cheapestUnits(pools['B'] ?? pools['A'], freeCount)
+              discount  = sum(freeItems.unitPrice)
+
+        <span style="color: var(--color-neutral-500);">// 4) ปันส่วนส่วนลดกลับเข้าแต่ละบรรทัด (ตามสัดส่วนราคา)</span>
+        <span style="color: var(--color-neutral-500);">//    สำคัญมาก: เพื่อให้คืนสินค้าบางชิ้นแล้วคำนวณเงินคืนได้ถูกต้อง</span>
+        allocateProRata(discount, picked)     <span style="color: var(--color-neutral-500);">// เศษสตางค์ตกที่บรรทัดแพงสุด</span>
+
+        <span style="color: var(--color-accent-400);">if not</span> promo.stackable:
+            lockUnits(picked)                 <span style="color: var(--color-neutral-500);">// กันโปรอื่นใช้ชิ้นเดิมซ้ำ</span>
+
+        breakdown.push({ promoId: promo.id, name: promo.name,
+                         sets: setCount, amount: discount,
+                         lines: picked.map(p =&gt; p.lineNo) })
+
+    <span style="color: var(--color-neutral-500);">// ── ④⑤⑥ CART / MEMBER / MANUAL ───────────────────────────</span>
+    subtotal = sum(line.gross) - sum(line.discount)
+    <span style="color: var(--color-accent-400);">foreach</span> promo <span style="color: var(--color-accent-400);">in</span> active <span style="color: var(--color-accent-400);">where</span> scope == CART <span style="color: var(--color-accent-400);">and</span> subtotal &gt;= promo.minSpend:
+        cartDisc = promo.type == PERCENT
+                 ? round2(subtotal * promo.discountValue / 100)
+                 : promo.discountValue
+        <span style="color: var(--color-accent-400);">if</span> promo.maxDiscount: cartDisc = min(cartDisc, promo.maxDiscount)
+        subtotal -= cartDisc; breakdown.push(...)
+        <span style="color: var(--color-accent-400);">if not</span> promo.stackable: <span style="color: var(--color-accent-400);">break</span>
+
+    manualDisc = min(request.manualDiscount,
+                     subtotal * config.permissions[role].discount_manual_max_pct / 100)
+
+    <span style="color: var(--color-neutral-500);">// ── ⑦ VAT (included) + ROUNDING ─────────────────────────</span>
+    grandTotal = round2(subtotal - manualDisc)
+    vatAmount  = round2(grandTotal * 7 / 107)         <span style="color: var(--color-neutral-500);">// vat_inclusive = true</span>
+
+    <span style="color: var(--color-neutral-500);">// ── ⑧ POINTS ────────────────────────────────────────────</span>
+    points = member ? floor(grandTotal / config.points.baht_per_point) : 0
+    <span style="color: var(--color-accent-400);">if</span> member?.tier == GOLD:     points = floor(points * 1.5)
+    <span style="color: var(--color-accent-400);">if</span> member?.tier == PLATINUM: points = floor(points * 2.0)
+
+    <span style="color: var(--color-accent-400);">return</span> { lines, subtotal, discountTotal, vatAmount, grandTotal,
+             points, breakdown, engineVersion, calculatedAt }</pre>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px;">
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 10px;">ตัวอย่างการคิดจริง — Mix &amp; Match</h4>
+        <pre style="font-size: 11.5px; line-height: 1.7; color: var(--color-neutral-800); overflow-x: auto;">โปร: "กาแฟ 1 + เบเกอรี่ 1 = 99 บาท" (BUNDLE_FIXED, non-stackable)
+ตะกร้า: ลาเต้ 65 ×2, อเมริกาโน่ 55 ×1, ครัวซองต์ 45 ×2, คุกกี้ 35 ×1
+
+pool A (กาแฟ)   : [65, 65, 55]   → 3 ชิ้น
+pool B (เบเกอรี่): [45, 45, 35]   → 3 ชิ้น
+setCount = min(floor(3/1), floor(3/1)) = 3 ชุด
+
+จับคู่แพงสุดก่อน:  (65+45)=110 → 99  ลด 11
+                  (65+45)=110 → 99  ลด 11
+                  (55+35)= 90 → 99  ลด 0 ← ชุดนี้แพงขึ้น
+ENGINE GUARD: discount = max(0, normal − bundle) จึงไม่คิดชุดที่ 3
+ผลลัพธ์: ลดรวม 22.00 · ปันส่วน 13.00/9.00 ตามสัดส่วนราคา</pre>
+      </div>
+      <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 20px;">
+        <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 10px;">ความสอดคล้อง Online / Offline</h4>
+        <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.8; color: var(--color-neutral-800);">
+          <li>Engine เดียวกันถูก compile 2 ภาษา: PHP 8 (master) และ JS (client cache) — มี <strong>golden test fixtures</strong> ชุดเดียวกัน รัน CI ทั้งสองฝั่ง ต้องได้ผลตรงกัน 100%</li>
+          <li>ทุกบิลเก็บ <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">promo_snapshot</code> + <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">engineVersion</code> → Master ไม่คิดราคาใหม่ตอน sync แค่ <em>verify</em> ว่าคำนวณตรง</li>
+          <li>ถ้าไม่ตรง (เช่น client ใช้โปรหมดอายุ) → รับบิลไว้ก่อน + สร้าง <code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">price_variance</code> ให้ผู้จัดการตรวจ ไม่ปฏิเสธบิล</li>
+          <li><code style="font-family: var(--font-mono); background: var(--color-neutral-200); padding: 1px 5px;">usage_limit</code> ตรวจได้เฉพาะตอน online — ขณะ offline อนุญาตเกินได้ แล้ว flag ทีหลัง</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size: 19px; font-weight: 600; margin: 40px 0 10px;">4.3 Payment Authorization — ตรวจสิทธิ์ช่องทางจ่ายจาก Master Config</h3>
+    <div style="background: var(--ink-900); border: 1px solid var(--ink-600); border-radius: var(--radius-md); padding: 24px; overflow-x: auto;">
+      <pre style="font-size: 12px; line-height: 1.62; color: var(--color-neutral-200);"><span style="color: var(--color-neutral-500);">// PaymentGate.php — เรียกทุกครั้งที่เปิดหน้าชำระเงิน และก่อน commit บิล</span>
+
+<span style="color: var(--color-accent-400);">function</span> availablePaymentMethods(config, netState, user, cart, member):
+    result = []
+    <span style="color: var(--color-accent-400);">foreach</span> m <span style="color: var(--color-accent-400);">in</span> config.payment_methods:
+
+        <span style="color: var(--color-neutral-500);">// ① Master เปิดใช้งานไหม (สวิตช์หลัก)</span>
+        <span style="color: var(--color-accent-400);">if not</span> m.enabled:                    <span style="color: var(--color-accent-400);">continue</span>
+
+        <span style="color: var(--color-neutral-500);">// ② สิทธิ์ของผู้ใช้ที่ล็อกอินอยู่</span>
+        <span style="color: var(--color-accent-400);">if</span> user.role <span style="color: var(--color-accent-400);">not in</span> m.roles:            <span style="color: var(--color-accent-400);">continue</span>
+
+        <span style="color: var(--color-neutral-500);">// ③ ลายเซ็น config ต้องถูกต้อง (กัน client ปลอมไฟล์)</span>
+        <span style="color: var(--color-accent-400);">if not</span> verifyHmac(config, deviceSecret): <span style="color: var(--color-accent-400);">return</span> [CASH_ONLY_SAFE_MODE]
+
+        <span style="color: var(--color-neutral-500);">// ④ สถานะเครือข่าย</span>
+        <span style="color: var(--color-accent-400);">if</span> netState != ONLINE <span style="color: var(--color-accent-400);">and</span> m.requires_online:
+            <span style="color: var(--color-accent-400);">switch</span> m.offline_behavior:
+              <span style="color: var(--color-accent-400);">case</span> DISABLE:
+                  result.push({ ...m, enabled: false,
+                                reason: "ต้องเชื่อมต่ออินเทอร์เน็ต" })
+                  <span style="color: var(--color-accent-400);">continue</span>
+              <span style="color: var(--color-accent-400);">case</span> ALLOW_WITH_SLIP_PHOTO:
+                  m.requireProof = true          <span style="color: var(--color-neutral-500);">// ถ่ายรูปสลิปแนบบิล</span>
+              <span style="color: var(--color-accent-400);">case</span> ALLOW_WITH_LIMIT_CACHE:
+                  m.maxAmount = m.config.offline_max_amount
+
+        <span style="color: var(--color-neutral-500);">// ⑤ เงื่อนไขเฉพาะช่องทาง</span>
+        <span style="color: var(--color-accent-400);">if</span> m.code == CREDIT:
+            <span style="color: var(--color-accent-400);">if not</span> member:                    <span style="color: var(--color-accent-400);">continue</span>   <span style="color: var(--color-neutral-500);">// เงินเชื่อต้องมีสมาชิก</span>
+            available = member.creditLimit - member.creditUsed
+            <span style="color: var(--color-accent-400);">if</span> cart.total &gt; available:
+                result.push({ ...m, enabled: false,
+                              reason: "วงเงินคงเหลือ " + fmt(available) })
+                <span style="color: var(--color-accent-400);">continue</span>
+        <span style="color: var(--color-accent-400);">if</span> m.code == CARD <span style="color: var(--color-accent-400);">and</span> cart.total &lt; m.config.min_amount:
+            result.push({ ...m, enabled: false, reason: "ขั้นต่ำ 20 บาท" }); <span style="color: var(--color-accent-400);">continue</span>
+        <span style="color: var(--color-accent-400);">if</span> m.max_amount <span style="color: var(--color-accent-400);">and</span> cart.total &gt; m.max_amount:
+            result.push({ ...m, enabled: false, reason: "เกินวงเงินต่อบิล" }); <span style="color: var(--color-accent-400);">continue</span>
+
+        result.push({ ...m, enabled: true })
+    <span style="color: var(--color-accent-400);">return</span> result.sortBy(m =&gt; m.sort_order)
+
+
+<span style="color: var(--color-neutral-500);">// ── Thai QR (PromptPay EMVCo) generation ─────────────────────</span>
+<span style="color: var(--color-accent-400);">function</span> buildThaiQr(cfg, sale):
+    payload = emvco([
+      "00": "01",                          <span style="color: var(--color-neutral-500);">// version</span>
+      "01": "12",                          <span style="color: var(--color-neutral-500);">// dynamic QR (ใช้ครั้งเดียว)</span>
+      "30": { "00": "A000000677010112",    <span style="color: var(--color-neutral-500);">// Bill Payment AID</span>
+              "01": cfg.biller_id,
+              "02": render(cfg.ref1, sale), <span style="color: var(--color-neutral-500);">// = receipt_no</span>
+              "03": render(cfg.ref2, sale) },
+      "53": "764",                         <span style="color: var(--color-neutral-500);">// THB</span>
+      "54": amount2dp(sale.grandTotal),
+      "58": "TH", "59": merchantName, "60": merchantCity
+    ])
+    <span style="color: var(--color-accent-400);">return</span> payload + crc16(payload)
+
+<span style="color: var(--color-neutral-500);">// ยืนยันการจ่าย: WEBHOOK (online) → ปิดบิลอัตโนมัติภายใน 90 วิ</span>
+<span style="color: var(--color-neutral-500);">// offline / timeout → ปุ่ม "ยืนยันด้วยตนเอง" (ต้องสิทธิ์ MANAGER + แนบรูปสลิป)</span>
+<span style="color: var(--color-neutral-500);">// บิลถูก flag payment_unverified=1 ให้กระทบยอดในรายงานสิ้นวันเพื่อตรวจสอบ</span></pre>
+    </div>
+
+    <div style="background: var(--color-neutral-100); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 22px; margin-top: 18px;">
+      <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 12px;">Matrix สรุป — ช่องทางจ่าย × สถานะเครือข่าย</h4>
+      <pre style="font-size: 12px; line-height: 1.75; color: var(--color-neutral-800); overflow-x: auto;">
+ช่องทาง        ONLINE           DEGRADED          OFFLINE                    เหตุผล
+──────────────────────────────────────────────────────────────────────────────────────────
+เงินสด         ✅ ใช้ได้         ✅ ใช้ได้          ✅ ใช้ได้                    ไม่ต้องต่อเน็ต
+Thai QR        ✅ auto-verify    ✅ verify 90s     ⚠️ ใช้ได้ + ถ่ายสลิป        QR static ยังสแกนจ่ายได้
+บัตรเครดิต      ✅ ใช้ได้         ✅ timeout 8s     ❌ ปิด (แสดงเหตุผล)         ต้อง authorize ผ่าน EDC
+เงินเชื่อ        ✅ ตรวจวงเงินสด    ✅ ใช้ได้          ⚠️ ≤ 5,000 บ. จาก cache     กันหนี้เกินวงเงิน
+แต้มสะสม        ✅ ตรวจสด         ✅ ใช้ได้          ⚠️ ใช้ยอด cache + flag      กันแต้มติดลบ
+──────────────────────────────────────────────────────────────────────────────────────────
+✅ ปกติ   ⚠️ ใช้ได้แบบมีเงื่อนไข (บิลถูก flag ให้ตรวจตอน sync)   ❌ ปิดใช้งาน + แสดงเหตุผลบนปุ่ม</pre>
+    </div>
+  </section>
+
+  <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--color-neutral-300); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--font-mono); font-size: 11.5px; color: var(--color-neutral-600);">
+    <span>Hybrid Distributed POS — Design Proposal v1.0 · PHP 8 / MariaDB 10</span>
+    <span>เอกสารสำหรับ Dev Handoff · ต่อยอดได้ทันที</span>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#c67139&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#c67139&quot;,&quot;#7a8a5e&quot;,&quot;#8c491a&quot;,&quot;#b2622d&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;list&quot;,&quot;options&quot;:[&quot;list&quot;,&quot;grid&quot;],&quot;tsType&quot;:&quot;'list' | 'grid'&quot;,&quot;section&quot;:&quot;Prototype&quot;},&quot;shopName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;CAFÉ SUKHUMVIT&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+const CATS = [
+  { id: 'all', label: 'ทั้งหมด' },
+  { id: 'coffee', label: 'กาแฟ' },
+  { id: 'tea', label: 'ชา/นม' },
+  { id: 'bakery', label: 'เบเกอรี่' },
+  { id: 'grocery', label: 'ของชำ' },
+  { id: 'service', label: 'บริการ' },
+];
+
+const PRODUCTS = [
+  { id: 1, code: '8851000101', name: 'อเมริกาโน่ (ร้อน)', cat: 'coffee', price: 55, stock: 120 },
+  { id: 2, code: '8851000102', name: 'ลาเต้ (ร้อน)', cat: 'coffee', price: 65, stock: 98 },
+  { id: 3, code: '8851000103', name: 'คาปูชิโน่', cat: 'coffee', price: 65, stock: 98 },
+  { id: 4, code: '8851000104', name: 'เอสเปรสโซ่', cat: 'coffee', price: 45, stock: 140 },
+  { id: 5, code: '8851000201', name: 'มัทฉะลาเต้', cat: 'tea', price: 75, stock: 40 },
+  { id: 6, code: '8851000202', name: 'ชาไทยเย็น', cat: 'tea', price: 55, stock: 8 },
+  { id: 7, code: '8851000301', name: 'ครัวซองต์เนยสด', cat: 'bakery', price: 45, stock: 26 },
+  { id: 8, code: '8851000302', name: 'บราวนี่ช็อกโกแลต', cat: 'bakery', price: 55, stock: 14 },
+  { id: 9, code: '8851000303', name: 'คุกกี้ช็อกชิพ', cat: 'bakery', price: 35, stock: 60 },
+  { id: 10, code: '8851234567', name: 'น้ำดื่ม 600ml', cat: 'grocery', price: 14, stock: 248 },
+  { id: 11, code: '8851234513', name: 'มาม่าต้มยำกุ้ง', cat: 'grocery', price: 7, stock: 12 },
+  { id: 12, code: '8851234544', name: 'ค่าบริการห่อของขวัญ', cat: 'service', price: 20, stock: null },
+];
+
+const BAHT = (n) => '฿' + n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+class Component extends DCLogic {
+  state = {
+    mode: this.props.defaultMode || 'list',
+    cat: 'all',
+    query: '',
+    cart: [],
+    net: 'online',
+    queue: 0,
+    member: null,
+    payOpen: false,
+    payPick: null,
+    clock: '14:22',
+  };
+
+  componentWillUnmount() { if (this._q) clearInterval(this._q); if (this._s) clearInterval(this._s); }
+
+  add = (p) => {
+    this.setState((s) => {
+      const cart = s.cart.slice();
+      const i = cart.findIndex((l) => l.id === p.id);
+      if (i >= 0) cart[i] = { ...cart[i], qty: cart[i].qty + 1 };
+      else cart.push({ id: p.id, qty: 1 });
+      return { cart, queue: s.net === 'offline' ? s.queue : s.queue };
+    });
+  };
+  setQty = (id, d) => this.setState((s) => ({
+    cart: s.cart.map((l) => (l.id === id ? { ...l, qty: Math.max(1, l.qty + d) } : l)),
+  }));
+  del = (id) => this.setState((s) => ({ cart: s.cart.filter((l) => l.id !== id) }));
+
+  toggleOnline = () => {
+    if (this.state.net === 'online') {
+      this.setState({ net: 'offline', queue: 0 });
+      this._q = setInterval(() => this.setState((s) => (s.net === 'offline' ? { queue: s.queue + 1 } : {})), 2200);
+    } else {
+      clearInterval(this._q);
+      this.setState({ net: 'syncing' });
+      this._s = setInterval(() => this.setState((s) => {
+        if (s.queue <= 1) { clearInterval(this._s); return { queue: 0, net: 'online' }; }
+        return { queue: s.queue - 1 };
+      }), 260);
+    }
+  };
+
+  // ── Pricing (mirrors Part 04 engine, simplified) ────────────
+  price() {
+    const lines = this.state.cart.map((l) => {
+      const p = PRODUCTS.find((x) => x.id === l.id);
+      return { ...l, p, gross: p.price * l.qty, disc: 0, promo: null };
+    });
+    // BUNDLE_FIXED: กาแฟ 1 + เบเกอรี่ 1 = 99
+    const coffee = [], bakery = [];
+    lines.forEach((l) => { for (let i = 0; i < l.qty; i++) { if (l.p.cat === 'coffee') coffee.push(l); else if (l.p.cat === 'bakery') bakery.push(l); } });
+    coffee.sort((a, b) => b.p.price - a.p.price); bakery.sort((a, b) => b.p.price - a.p.price);
+    const sets = Math.min(coffee.length, bakery.length);
+    for (let i = 0; i < sets; i++) {
+      const normal = coffee[i].p.price + bakery[i].p.price;
+      const d = Math.max(0, normal - 99);
+      if (d <= 0) continue;
+      const share = d * (coffee[i].p.price / normal);
+      coffee[i].disc += share; coffee[i].promo = 'Set กาแฟ+เบเกอรี่ 99฿';
+      bakery[i].disc += d - share; bakery[i].promo = 'Set กาแฟ+เบเกอรี่ 99฿';
+    }
+    // BUY_X_GET_Y: น้ำดื่ม ซื้อ 12 แถม 1
+    lines.forEach((l) => {
+      if (l.id === 10 && l.qty >= 12) { const free = Math.floor(l.qty / 12); l.disc += free * l.p.price; l.promo = 'ซื้อ 12 แถม ' + free; }
+    });
+    const subtotal = lines.reduce((a, l) => a + l.gross, 0);
+    const discount = lines.reduce((a, l) => a + l.disc, 0);
+    let total = subtotal - discount;
+    if (this.state.member) total -= Math.round(total * 0.05 * 100) / 100;
+    const vat = Math.round((total * 7 / 107) * 100) / 100;
+    return { lines, subtotal, discount, total: Math.round(total * 100) / 100, vat };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent || 'var(--color-accent)';
+    const { lines, subtotal, discount, total, vat } = this.price();
+    const q = s.query.trim().toLowerCase();
+    const visible = PRODUCTS.filter((p) => (s.mode === 'grid' ? (s.cat === 'all' || p.cat === s.cat) : true))
+      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.code.includes(q))
+      .map((p) => {
+        const low = p.stock !== null && p.stock <= 15;
+        return {
+          ...p,
+          add: () => this.add(p),
+          priceText: p.price.toFixed(2),
+          meta: p.stock === null ? 'บริการ · ไม่นับสต็อก' : 'หน่วย: ชิ้น · ' + p.code,
+          stockText: p.stock === null ? '∞' : String(p.stock),
+          stockColor: p.stock === null ? 'var(--color-neutral-500)' : low ? 'var(--color-accent-400)' : 'var(--color-neutral-400)',
+          slot: 'product photo\n1:1',
+          badge: p.cat === 'coffee' || p.cat === 'bakery' ? '🏷' : '',
+          badgeStyle: (p.cat === 'coffee' || p.cat === 'bakery')
+            ? 'position:absolute;top:6px;right:6px;font-size:11px;background:' + accent + ';color:var(--color-neutral-100);padding:2px 8px;border-radius:999px;'
+            : 'display:none;',
+        };
+      });
+
+    const tabBtn = (on) => 'font-size:13px;padding:12px 18px;border-radius:999px;border:1px solid ' + (on ? accent : 'var(--ink-600)') + ';background:' + (on ? accent : 'var(--ink-800)') + ';color:' + (on ? 'var(--color-neutral-100)' : 'var(--color-neutral-300)') + ';cursor:pointer;font-family:inherit;';
+    const modeBtn = (on) => 'font-family:var(--font-mono);font-size:12px;padding:9px 16px;border:0;border-radius:999px;cursor:pointer;background:' + (on ? 'var(--color-text)' : 'transparent') + ';color:' + (on ? 'var(--color-neutral-100)' : 'var(--color-neutral-700)') + ';';
+
+    const netMap = {
+      online: { txt: 'ออนไลน์ · ซิงก์ครบ', c: 'var(--color-accent-2-400)', anim: 'none' },
+      offline: { txt: 'ออฟไลน์', c: 'var(--color-accent-400)', anim: 'pulseDot 1.1s infinite' },
+      syncing: { txt: 'กำลังซิงก์', c: 'var(--color-accent-2-400)', anim: 'pulseDot 0.7s infinite' },
+    }[s.net];
+
+    const methods = [
+      { code: 'CASH', label: 'เงินสด', note: 'F1 · เปิดลิ้นชัก', ok: true },
+      { code: 'PROMPTPAY', label: 'โอน / Thai QR', note: s.net === 'offline' ? 'ต้องแนบสลิป' : 'auto-verify 90s', ok: true },
+      { code: 'CARD', label: 'บัตรเครดิต', note: s.net === 'offline' ? 'ต้องออนไลน์' : 'EDC · ขั้นต่ำ ฿20', ok: s.net !== 'offline' && total >= 20 },
+      { code: 'CREDIT', label: 'เงินเชื่อ', note: s.member ? 'วงเงิน ฿20,000' : 'ต้องผูกสมาชิก', ok: !!s.member },
+    ].map((m) => ({
+      ...m,
+      pick: () => m.ok && this.setState({ payPick: m.code }),
+      style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:14px 18px;border-radius:var(--radius-md);font-family:inherit;text-align:left;cursor:' + (m.ok ? 'pointer' : 'not-allowed') + ';border:1px solid ' + (s.payPick === m.code ? accent : m.ok ? 'var(--ink-500)' : 'var(--ink-700)') + ';background:' + (s.payPick === m.code ? accent : m.ok ? '#3b352c' : '#332e27') + ';color:' + (m.ok ? 'var(--color-neutral-200)' : 'var(--color-neutral-600)') + ';',
+    }));
+
+    const pts = s.member ? Math.floor(total / 25) : 0;
+
+    return {
+      shopName: this.props.shopName || 'CAFÉ SUKHUMVIT',
+      clock: s.clock,
+      isList: s.mode === 'list', isGrid: s.mode === 'grid',
+      setList: () => this.setState({ mode: 'list' }), setGrid: () => this.setState({ mode: 'grid' }),
+      listBtn: modeBtn(s.mode === 'list'), gridBtn: modeBtn(s.mode === 'grid'),
+      toggleOnline: this.toggleOnline,
+      netBtnLabel: s.net === 'online' ? '⚡ ตัดการเชื่อมต่อ' : '⚡ เชื่อมต่ออีกครั้ง',
+      netBtn: 'font-family:var(--font-mono);font-size:12px;padding:9px 16px;border-radius:999px;border:1px solid ' + (s.net === 'online' ? 'var(--color-neutral-300)' : 'var(--color-accent-600)') + ';background:' + (s.net === 'online' ? 'var(--color-neutral-100)' : 'var(--color-accent-600)') + ';color:' + (s.net === 'online' ? 'var(--color-neutral-900)' : 'var(--color-neutral-100)') + ';cursor:pointer;',
+      resetDemo: () => this.setState({ cart: [], member: null, payOpen: false, payPick: null }),
+      statusText: netMap.txt,
+      statusPill: 'display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;color:' + netMap.c + ';border:1px solid var(--ink-600);border-radius:999px;padding:6px 12px;',
+      statusDot: 'width:7px;height:7px;border-radius:50%;background:' + netMap.c + ';animation:' + netMap.anim + ';',
+      queuePill: 'font-family:var(--font-mono);font-size:11px;padding:6px 12px;border-radius:999px;border:1px solid ' + (s.queue > 0 ? 'var(--color-accent-700)' : 'var(--ink-600)') + ';color:' + (s.queue > 0 ? 'var(--color-accent-400)' : 'var(--color-neutral-500)') + ';',
+      queueCount: s.queue,
+      showOfflineBanner: s.net === 'offline',
+      showSyncBanner: s.net === 'syncing',
+      categories: CATS.map((c) => ({ ...c, pick: () => this.setState({ cat: c.id }), style: tabBtn(s.cat === c.id) })),
+      visible,
+      query: s.query,
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      orderNo: '#C-0034',
+      memberLabel: s.member ? '👤 คุณศิริพร · GOLD · 1,240 แต้ม' : 'ลูกค้าทั่วไป',
+      memberBtn: s.member ? 'ยกเลิก' : 'F4 ผูกสมาชิก',
+      toggleMember: () => this.setState({ member: s.member ? null : 'gold' }),
+      hasMember: !!s.member,
+      cartEmpty: lines.length === 0,
+      cartLines: lines.map((l) => ({
+        name: l.p.name,
+        unitText: l.qty + ' × ' + l.p.price.toFixed(2),
+        totalText: (l.gross - l.disc).toFixed(2),
+        hasPromo: !!l.promo,
+        promoText: '🏷 ' + (l.promo || '') + ' (−' + l.disc.toFixed(2) + ')',
+        inc: () => this.setQty(l.id, 1), dec: () => this.setQty(l.id, -1), del: () => this.del(l.id),
+      })),
+      itemCount: lines.reduce((a, l) => a + l.qty, 0),
+      subtotalText: BAHT(subtotal), discountText: '−' + BAHT(discount), vatText: BAHT(vat), totalText: BAHT(total),
+      pointsEarn: pts, pointsAfter: (1240 + pts).toLocaleString('th-TH'),
+      payBtn: 'margin-top:8px;padding:15px;border:0;border-radius:999px;background:' + (lines.length ? accent : 'var(--color-neutral-800)') + ';color:' + (lines.length ? 'var(--color-neutral-100)' : 'var(--color-neutral-600)') + ';font-family:inherit;font-size:15px;font-weight:600;cursor:' + (lines.length ? 'pointer' : 'not-allowed') + ';',
+      openPay: () => lines.length && this.setState({ payOpen: true }),
+      closePay: () => this.setState({ payOpen: false, payPick: null }),
+      payOpen: s.payOpen,
+      payMethods: methods,
+      payHint: s.net === 'offline'
+        ? 'OFFLINE: บัตรเครดิตถูกปิดตาม offline_behavior=DISABLE · Thai QR ต้องแนบรูปสลิป (ALLOW_WITH_SLIP_PHOTO) · เงินเชื่อจำกัด ฿5,000 จาก cache'
+        : 'ช่องทางที่แสดง = payment_methods ที่ Master เปิด × สิทธิ์ role ของผู้ใช้ × เงื่อนไขยอดบิล',
+    };
+  }
+}
+</script>
+</body>
+</html>

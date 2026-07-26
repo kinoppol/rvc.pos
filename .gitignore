@@ -1,0 +1,15 @@
+# ไฟล์ตั้งค่าจริง (มี credential)
+/config/config.php
+
+# ไฟล์อัพโหลด & storage (เก็บเฉพาะโครงสร้างโฟลเดอร์)
+/uploads/*
+!/uploads/**/.gitkeep
+/storage/*
+!/storage/**/.gitkeep
+
+# design bundle handoff (ไม่ต้องขึ้น repo)
+# (คงไว้ถ้าต้องการอ้างอิง — ลบบรรทัดล่างถ้าจะเก็บ)
+
+# ระบบ
+Thumbs.db
+.DS_Store
