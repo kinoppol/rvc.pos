@@ -29,6 +29,8 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
+require BASE_PATH . '/app/Support/helpers.php';
+
 $pdo = App\Core\Database::connect($config['db']);
 
 return [$config, $pdo];
